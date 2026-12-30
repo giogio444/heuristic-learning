@@ -2,9 +2,9 @@
 
 [English](README.md) · **简体中文**　/　[启发式学习 Skill](skills/heuristic-learning/SKILL.md) · [评测说明](docs/evaluation.md) · [极简源码](compact/) · [演示视频](demos/README.zh-CN.md) · [MIT 许可](LICENSE)
 
-让机器人模仿人，有时得让它的**参考姿态离人体示范更远一点**。在 30 段开发动作里，有 15 段出现了这个现象。把一部分腰部前倾交给骨盆后，参考姿态与人体的误差增大，控制器却更容易跟上，机器人最终做出的动作也更接近人。
+我们用[翁家翌提出的启发式学习](https://trinkle23897.github.io/learning-beyond-gradients/)开发了一组简洁的程序，在**单目相机运动恢复、人形机器人动作重定向、机械臂运动规划和多目标跟踪**四项任务上都取得了有竞争力的结果。
 
-这正是我们用来改写程序的反馈。[翁家翌提出的启发式学习](https://trinkle23897.github.io/learning-beyond-gradients/)让编程智能体从执行记录中归纳规则，再用同一批输入检验改动。智能体在开发时参与改写，发布的求解器运行时无需调用大语言模型。
+以相机运动恢复为例，在 17 段室内视频上，我们的 758 行程序仅用双核 CPU，推理速度就达到了 WildPose（10.45 亿参数，单张 A10 GPU 加四核 CPU）的 **6.42 倍**，平均轨迹误差低 **34.25%**。
 
 | [单目相机运动恢复 · 35 秒](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) | [G1 动作重定向 · 24 秒](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) |
 |:---:|:---:|
@@ -17,7 +17,7 @@
 
 我们的 [Skill](skills/heuristic-learning/SKILL.md) 以翁家翌在 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/) 中公开的 [ImageNet 修订版探索策略](https://trinkle23897.github.io/beating-neural-nets/prompts/imagenet/6.3/revised/explore-policy/SKILL.md) 为基础。翁家翌已提出交叉检验两项改动的相互影响，并在成绩提高后尝试删减旧规则。我们保留了原有的五种实验建议，针对多模块系统补充了两种。
 
-**1. 跨模块联合优化。** 用系统最终表现决定怎样改写不同类型的程序，以及它们之间传递什么信息。模块之间无需传递梯度。在 [G1](pivot/) 上，我们固定神经网络控制器，用它的跟踪误差改写上游重定向规则。在 [Baxter](planning/) 上，路径搜索和配速都可以改。交叉测试四种组合后，联合改写在 200 ms 内完成了 411 次规划、复核与回放，比最佳单项改写[多 105 次](evidence/planning.csv)。
+**1. 跨模块联合优化。** 用系统最终表现决定怎样改写不同类型的程序，以及它们之间传递什么信息。模块之间无需传递梯度。在 [G1](pivot/) 上，我们固定控制器，让骨盆分担一部分腰部前倾。[30 段开发动作中有 15 段](evidence/pelvis-30.json)的参考姿态与人体示范偏差增大，机器人却更容易跟上，最终动作也更接近示范。在 [Baxter](planning/) 上，路径搜索和配速都可以改。交叉测试四种组合后，联合改写在 200 ms 内完成了 411 次规划、复核与回放，比最佳单项改写[多 105 次](evidence/planning.csv)。
 
 **2. 用简单规则逐步替换复杂模块。** 固定输入，先让一条简单规则接手一个决定，再回放新旧方法意见不同的样本，判断哪些能力仍需保留。[GapReturn](tracking/) 保留了检测器，把判断目标身份的工作从关联网络交给了 119 行程序。在 SportsMOT 上，综合跟踪得分 HOTA 几乎没变，衡量身份保持能力的 IDF1 却下降了 3.234 分。回放球员身份互换的片段，就能看出简单规则在哪些情况下还不够用。
 

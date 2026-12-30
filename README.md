@@ -2,9 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md)　/　[Skill](skills/heuristic-learning/SKILL.en.md) · [Evaluation](docs/evaluation.md) · [Compact code](compact/) · [Demos](demos/) · [MIT](LICENSE)
 
-A humanoid can imitate a person more faithfully when its **reference pose is less faithful**. In 15 of 30 development clips, moving part of the forward lean from the waist to the pelvis made the reference worse, yet the robot tracked it more closely and ended up closer to the human.
+We used [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/) to build compact programs for **monocular camera motion recovery, humanoid motion retargeting, robot arm motion planning and multi-object tracking**. They achieved strong results across all four tasks.
 
-This is the kind of feedback we use to change a program. In [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/), a coding agent studies execution traces, proposes a rule and tests the edit on the same inputs. The agent runs during development. The released solvers run without an LLM.
+On 17 indoor videos, our 758-line camera motion solver ran on two CPU cores at **6.42× the inference speed** of WildPose, a 1.045-billion-parameter model running on an A10 GPU and four CPU cores. Its mean trajectory error was **34.25% lower**.
 
 | [Camera motion · 35 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4) | [G1 motion retargeting · 24 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4) |
 |:---:|:---:|
@@ -17,7 +17,7 @@ Select a preview to open the English video. [Viewing notes](demos/README.md) exp
 
 Our [Heuristic Learning skill](skills/heuristic-learning/SKILL.md) builds on Jiayi Weng’s [revised ImageNet exploration policy](https://trinkle23897.github.io/beating-neural-nets/prompts/imagenet/6.3/revised/explore-policy/SKILL.md) from [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/). His policy already tests how two edits interact and prunes rules after a gain. We kept its five experiment prompts and added two for systems with multiple components.
 
-**1. Joint optimization across modules.** Use the final outcome to revise both the programs and the information they exchange. No gradients need to pass between them. On [G1](pivot/), we kept the neural controller fixed and used its tracking errors to revise the retargeter. On [Baxter](planning/), we could change both path search and timing. Testing all four combinations showed that changing both yielded [105 more on-time completions](evidence/planning.csv) than the best single change.
+**1. Joint optimization across modules.** Use the final outcome to revise both the programs and the information they exchange. No gradients need to pass between them. On [G1](pivot/), we kept the controller fixed and shifted part of the forward lean from the waist to the pelvis. In [15 of 30 development clips](evidence/pelvis-30.json), the reference pose became less accurate, yet the robot tracked it better and moved closer to the human demonstration. On [Baxter](planning/), we could change both path search and timing. Testing all four combinations showed that changing both yielded [105 more on-time completions](evidence/planning.csv) than the best single change.
 
 **2. Replace complex modules one decision at a time.** Keep the inputs fixed, give one decision to a simple rule and replay the cases where the rule and the original module disagree. In [GapReturn](tracking/), we kept the detector and replaced the network that assigns identities. On SportsMOT, HOTA barely changed while IDF1 fell by 3.234 points. Replaying the identity switches tells us which decisions still need work.
 
