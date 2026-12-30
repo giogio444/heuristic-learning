@@ -36,5 +36,43 @@
     "seconds": 35.2,
     "width": 1920,
     "height": 1080
+  },
+  "Camera.en": {
+    "sha256": "7ac2fb37ddb742a4de83f9067457ab964b042b55a0cec169ccfafd0bf2afbd05",
+    "size": 13488384,
+    "frames": 1056,
+    "preview_frames": [
+      0,
+      100,
+      389,
+      491,
+      594,
+      681,
+      698,
+      762,
+      890,
+      985
+    ],
+    "fps": 30,
+    "seconds": 35.2,
+    "width": 1920,
+    "height": 1080
+  },
+  "Pivot.en": {
+    "sha256": "9665540b21ef9638de419cdf3f227d4792929b10daba88ba721aa0dcf073c0c3",
+    "size": 7783656,
+    "frames": 714,
+    "preview_frames": [
+      0,
+      202,
+      345,
+      454,
+      670,
+      700
+    ],
+    "fps": 30,
+    "seconds": 23.8,
+    "width": 1920,
+    "height": 1080
   }
 }

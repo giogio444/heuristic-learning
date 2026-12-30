@@ -1,6 +1,6 @@
 # Motion retargeting with controller feedback
 
-[Overview](../README.md) · [中文](../README.zh-CN.md) · [Demo](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) · [Results](../evidence/retargeting.csv)
+[Overview](../README.md) · [中文](../README.zh-CN.md) · [English demo](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4) · [中文演示](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) · [Results](../evidence/retargeting.csv)
 
 A close match to human landmarks can ask more of a waist joint than the controller can deliver. Pivot Lite measures the hip-to-shoulder direction in the pelvis frame, clips the lean to [−0.40, 0.45] radians and assigns [75% to the pelvis](../compact/pivot_lite.py#L22). Damped least-squares inverse kinematics solves the remaining posture. Contact normals drive a collision correction. Only the correction is smoothed, which preserves fast limb motion.
 

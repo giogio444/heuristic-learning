@@ -6,11 +6,11 @@
 
 | Level | What to run | What it establishes |
 |---|---|---|
-| Published records | `python evidence/check.py` | Matches SHA-256 for 13 solver files and two MP4s. Recomputes statistics and differences from the included measurements. No third-party packages. |
+| Published records | `python evidence/check.py` | Matches SHA-256 for 13 solver files and four MP4s. Recomputes statistics and differences from the included measurements. No third-party packages. |
 | Implementation checks | `python tools/measure.py` on CPython 3.12, then the checks below | Recreates 10 compact files in memory and compares bytes. Synthetic inputs check interfaces and numerical agreement. |
 | New evaluation | Follow a task guide, prepare inputs and run its adapter | Produces results on the supplied inputs. Full benchmark reruns require external data, upstream implementations and matching splits. |
 
-**核算结果。** 在仓库根目录运行 `python evidence/check.py`。脚本核验 13 份源码和两支视频，再从动作级、视频级或汇总记录重算相应的统计量。跟踪表只提供汇总得分，无法由此重建逐帧身份或置信区间。
+**核算结果。** 在仓库根目录运行 `python evidence/check.py`。脚本核验 13 份源码和两支视频的中英文版本，再从动作级、视频级或汇总记录重算相应的统计量。跟踪表只提供汇总得分，无法由此重建逐帧身份或置信区间。
 
 **检验实现。** 在 CPython 3.12 下运行 `python tools/measure.py`，依次得到可读版有效行数、字节数、压缩版有效行数、字节数。统计排除空行、注释和文档字符串，共享库和模型不计入。10 份极简文件均能从可读实现重建，3 份适配程序直接按实测版本提供。`tools/compact.py` 会写入极简目录，复核时用只读的 `measure.py` 即可。
 

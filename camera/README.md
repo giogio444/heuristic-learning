@@ -1,6 +1,6 @@
 # Monocular camera motion
 
-[Overview](../README.md) · [中文](../README.zh-CN.md) · [Demo](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) · [Per-sequence results](../evidence/race.csv)
+[Overview](../README.md) · [中文](../README.zh-CN.md) · [English demo](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4) · [中文演示](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) · [Per-sequence results](../evidence/race.csv)
 
 Moving subjects can dominate a feature match. If two windows reconstruct the same static room, their relative orientation should stay nearly constant over the overlap. [The repair step](hz604/reconstruct.py#L137) checks the two ends. A large change in relative rotation, together with parallax and track support, can trigger relocalization against the neighboring map. Reprojection and support tests decide whether to keep the change.
 

@@ -6,12 +6,12 @@ A humanoid can imitate a person more faithfully when its **reference pose is les
 
 This is the kind of feedback we use to change a program. In [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/), a coding agent studies execution traces, proposes a rule and tests the edit on the same inputs. Here we use downstream behavior to **optimize modules together**, then ask **which parts a small program can replace**. The agent runs during development. The released solvers run without an LLM.
 
-| [Camera motion · 35 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) | [G1 motion retargeting · 24 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) |
+| [Camera motion · 35 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4) | [G1 motion retargeting · 24 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4) |
 |:---:|:---:|
-| [![Two estimates of the same camera trajectory against ground truth](demos/camera.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) | [![A G1 landing the same jump under two different references](demos/pivot.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) |
+| [![Two estimates of the same camera trajectory against ground truth](demos/camera.en.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4) | [![A G1 landing the same jump under two different references](demos/pivot.en.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4) |
 | 758 lines on two CPU cores vs. WildPose, a 1.045B-parameter model | 3,679 bytes of retargeting code, with the same SONIC controller |
 
-The silent videos use Chinese captions. [English viewing notes and sources](demos/README.md) explain the individual examples and the aggregate results.
+Select a preview to open the English video. [Viewing notes](demos/README.md) explain each scene and the aggregate results.
 
 ## Four experiments
 
@@ -32,7 +32,7 @@ cd heuristic-learning
 python evidence/check.py
 ```
 
-Only the Python standard library is needed. The check verifies both MP4s and all **13 measured source files**, then recomputes comparisons from the released records. For example, the 17 per-sequence times give 20.4 minutes on two CPU cores and 131.4 minutes for WildPose. This runs no models.
+Only the Python standard library is needed. The check verifies all four video files and all **13 measured source files**, then recomputes comparisons from the released records. For example, the 17 per-sequence times give 20.4 minutes on two CPU cores and 131.4 minutes for WildPose. This runs no models.
 
 To exercise the vision code with synthetic inputs, use a fresh Python 3.12 environment.
 

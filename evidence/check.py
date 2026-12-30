@@ -33,8 +33,12 @@ def run():
     for path, sha in files.items():
         assert digest(ROOT / path) == sha, path
     print(f"Verified {len(files)} measured source files.")
-    for name, clip in read("video-check.json").items():
+    videos = read("video-check.json")
+    assert set(videos) == {"Camera", "Pivot", "Camera.en", "Pivot.en"}
+    for name, clip in videos.items():
         video = ROOT / "demos" / (name.lower() + ".mp4")
+        base = videos[name.split(".")[0]]
+        assert all(clip[k] == base[k] for k in ("frames", "fps", "width", "height", "seconds"))
         assert digest(video) == clip["sha256"] and video.stat().st_size == clip["size"], video
         print(f"{video.name} verified, {clip['frames']} frames.")
     jump = read("jump.json")

@@ -1,6 +1,6 @@
 # 启发式学习
 
-[English](README.md) · **简体中文**　/　[评测说明](docs/evaluation.md) · [极简源码](compact/) · [演示视频](demos/) · [MIT 许可](LICENSE)
+[English](README.md) · **简体中文**　/　[评测说明](docs/evaluation.md) · [极简源码](compact/) · [演示视频](demos/README.zh-CN.md) · [MIT 许可](LICENSE)
 
 让机器人模仿人，有时得让它的**参考姿态离人体示范更远一点**。在 30 段开发动作里，有 15 段出现了这个现象。把一部分腰部前倾交给骨盆后，参考姿态与人体的误差增大，控制器却更容易跟上，机器人最终做出的动作也更接近人。
 
@@ -11,7 +11,7 @@
 | [![两种相机轨迹估计与真值对比](demos/camera.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) | [![同一控制器跟踪两条不同的跳跃参考轨迹](demos/pivot.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) |
 | 双核 CPU 上的 758 行代码，与 10.45 亿参数的 WildPose 对比 | 同一个 SONIC 控制器，重定向程序只有 3,679 字节 |
 
-点击画面打开原片。[演示说明](demos/README.md)列出了每个镜头的片段来源和统计范围。
+点击画面打开中文版视频。[演示说明](demos/README.zh-CN.md)列出了每个镜头的片段来源和统计范围。
 
 ## 四项实验
 
@@ -32,7 +32,7 @@ cd heuristic-learning
 python evidence/check.py
 ```
 
-第一步只需 Python 标准库。脚本核验两支视频和 **13 份实测源码**，再从随附记录重算结果。例如，逐段累加 17 段视频的推理用时，双核 CPU 为 20.4 分钟，WildPose 为 131.4 分钟。核算过程不加载模型。
+第一步只需 Python 标准库。脚本核验两支视频的中英文版本和 **13 份实测源码**，再从随附记录重算结果。例如，逐段累加 17 段视频的推理用时，双核 CPU 为 20.4 分钟，WildPose 为 131.4 分钟。核算过程不加载模型。
 
 在新的 Python 3.12 环境中运行以下命令，可以用合成输入检查视觉程序，并测试四个评测入口。
 
