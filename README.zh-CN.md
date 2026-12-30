@@ -2,9 +2,7 @@
 
 [English](README.md) · **简体中文**　/　[启发式学习 Skill](skills/heuristic-learning/SKILL.md) · [评测说明](docs/evaluation.md) · [极简源码](compact/) · [演示视频](demos/README.zh-CN.md) · [MIT 许可](LICENSE)
 
-我们用[翁家翌提出的启发式学习](https://trinkle23897.github.io/learning-beyond-gradients/)开发了一组简洁的程序，在**单目相机运动恢复、人形机器人动作重定向、机械臂运动规划和多目标跟踪**四项任务上都取得了有竞争力的结果。
-
-以相机运动恢复为例，在 17 段室内视频上，我们的 758 行程序仅用双核 CPU，推理速度就达到了 WildPose（10.45 亿参数，单张 A10 GPU 加四核 CPU）的 **6.42 倍**，平均轨迹误差低 **34.25%**。
+我们将翁家翌提出的[启发式学习](https://trinkle23897.github.io/learning-beyond-gradients/)应用于**单目相机运动恢复、人形机器人动作重定向、机械臂运动规划和多目标跟踪**，在这四项任务上都取得了出色的效果。
 
 | [单目相机运动恢复 · 35 秒](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) | [G1 动作重定向 · 24 秒](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) |
 |:---:|:---:|

@@ -2,9 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)　/　[Skill](skills/heuristic-learning/SKILL.en.md) · [Evaluation](docs/evaluation.md) · [Compact code](compact/) · [Demos](demos/) · [MIT](LICENSE)
 
-We used [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/) to build compact programs for **monocular camera motion recovery, humanoid motion retargeting, robot arm motion planning and multi-object tracking**. They achieved strong results across all four tasks.
-
-On 17 indoor videos, our 758-line camera motion solver ran on two CPU cores at **6.42× the inference speed** of WildPose, a 1.045-billion-parameter model running on an A10 GPU and four CPU cores. Its mean trajectory error was **34.25% lower**.
+We applied [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/) to **monocular camera motion recovery, humanoid motion retargeting, robot arm motion planning, and multi-object tracking**, with strong results across all four tasks.
 
 | [Camera motion · 35 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4) | [G1 motion retargeting · 24 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4) |
 |:---:|:---:|
