@@ -1,6 +1,6 @@
 # 启发式学习
 
-[English](README.md) · **简体中文**　/　[启发式学习 Skill](skills/heuristic-learning/SKILL.md) · [评测说明](docs/evaluation.md) · [极简源码](compact/) · [演示视频](demos/README.zh-CN.md) · [MIT 许可](LICENSE)
+[English](README.md) · **简体中文**　/　[论文（PDF）](docs/Heuristic-Learning-EN.pdf) · [启发式学习 Skill](skills/heuristic-learning/SKILL.md) · [评测说明](docs/evaluation.md) · [极简源码](compact/) · [演示视频](demos/README.zh-CN.md) · [MIT 许可](LICENSE)
 
 我们将翁家翌提出的[启发式学习](https://trinkle23897.github.io/learning-beyond-gradients/)应用于**单目相机运动恢复、人形机器人动作重定向、机械臂运动规划和多目标跟踪**，在这四项任务上都取得了出色的效果。
 
@@ -10,6 +10,19 @@
 | 双核 CPU 上的 758 行代码，与 10.45 亿参数的 WildPose 对比 | 同一个 SONIC 控制器，重定向程序只有 3,679 字节 |
 
 点击画面打开中文版视频。[演示说明](demos/README.zh-CN.md)列出了每个镜头的片段来源和统计范围。
+
+## 四项任务的主要结果
+
+| 任务 | 对比基线 | 我们的程序 | 核心指标 · 基线 → 我们 | 加速比 |
+|---|---|---|---|---|
+| [相机运动恢复](camera/)<br>17 段室内视频 | WildPose · 10.45 亿参数<br>A10 + 4 核 CPU | [758 行](compact/hz604.py)<br>双核 CPU | 平均轨迹误差 **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>推理 |
+| [动作重定向](pivot/)<br>G1 · 52 段新动作 | EMR<br>3,627 行 | [Pivot Lite](compact/pivot_lite.py)<br>105 行 | 跟踪误差 **−9.9%**<br>38.62 → 34.80 mm | **3.01×**<br>重定向 |
+| [机械臂规划](planning/)<br>Baxter 双臂带载 | VAMP + TOPPRA<br>单核 CPU | [路径搜索](compact/load.cpp) + [配速](compact/pace.cpp)<br>397 行 · 单核 CPU | 200 ms 内**多通过 150 次**<br>261 → 411 次，共 576 次 | **2.84×**<br>规划 |
+| [多目标跟踪](tracking/)<br>SportsMOT · 45 段 | TDLP-bbox · 2,077 万参数<br>A10 GPU | [GapReturn](compact/gap_return.py)<br>119 行 · CPU 单线程 | HOTA **+0.133**<br>77.859 → 77.992<br>IDF1 −3.234 | **约 149×**<br>身份关联 |
+
+加速比只计算表中标明的阶段。固定检测器后，身份关联耗时从每帧 **22.595 ms 降到 0.152 ms**。Baxter 的 200 ms 限时包含独立复核和回放。G1 两种方法使用同一个 SONIC 控制器，均完成 **51/52** 段动作。Pivot Lite 只改写一轮就适配了 H2。
+
+两项机器人实验均在仿真中完成。相机评测包含一段开发时用过的视频。[评测说明](docs/evaluation.md) · [完整结果与 Skill（论文 PDF）](docs/Heuristic-Learning-EN.pdf)
 
 ## 启发式学习 Skill 的两点拓展
 
@@ -28,17 +41,6 @@ $skill-installer install https://github.com/giogio444/heuristic-learning/tree/ma
 安装后重启 Codex，可以从一个具体的失败开始。
 
 > $heuristic-learning 参考姿态更像人了，机器人却更难跟上。设计一个最小回放实验，判断下一步该改哪条规则。
-
-## 四项实验
-
-| 任务 | 从反馈中得到的规则 | 对应评测结果 |
-|---|---|---|
-| [相机运动恢复](camera/) | 用重叠片段相互校验，识别移动前景带来的定位漂移。 | 17 段室内视频复测，平均绝对轨迹误差 **6.95 对 10.56 mm**。相对使用一张 A10 和四核 CPU 的 WildPose，双核 CPU 推理速度为其 **6.42 倍**。 |
-| [动作重定向](pivot/) | 腰关节跟不上前倾动作时，让骨盆分担转角。 | G1 上 52 段新动作，跟踪误差比 EMR **低 9.9%**，双方均完成 51 段。换到 H2 只改写了一轮。 |
-| [机械臂规划](planning/) | 将两种路径搜索与两种负载约束下的配速方法交叉组合。 | Baxter 的 576 次请求中，计入独立复核和回放，联合改写在 200 ms 内通过 **411 次**，最佳单项改写通过 **306 次**。 |
-| [多目标跟踪](tracking/) | 保留检测器，利用相邻目标的运动判断遮挡后重现的身份。 | SportsMOT 验证集 45 段，119 行 GapReturn 接替 2,077 万参数的关联网络。HOTA 为 **77.992 对 77.859**，IDF1 低 **3.234 分**。 |
-
-两项机器人实验均在仿真中完成。相机复测包含开发时看过的片段。跟踪方法按能否使用外观特征和未来帧分别比较。详见[数据划分和统计方法](docs/evaluation.md)。
 
 ## 先核对结果
 

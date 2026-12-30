@@ -1,6 +1,6 @@
 # Heuristic Learning
 
-**English** · [简体中文](README.zh-CN.md)　/　[Skill](skills/heuristic-learning/SKILL.en.md) · [Evaluation](docs/evaluation.md) · [Compact code](compact/) · [Demos](demos/) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md)　/　[Paper (PDF)](docs/Heuristic-Learning-EN.pdf) · [Skill](skills/heuristic-learning/SKILL.en.md) · [Evaluation](docs/evaluation.md) · [Compact code](compact/) · [Demos](demos/) · [MIT](LICENSE)
 
 We applied [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/) to **monocular camera motion recovery, humanoid motion retargeting, robot arm motion planning, and multi-object tracking**, with strong results across all four tasks.
 
@@ -10,6 +10,19 @@ We applied [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/le
 | 758 lines on two CPU cores vs. WildPose, a 1.045B-parameter model | 3,679 bytes of retargeting code, with the same SONIC controller |
 
 Select a preview to open the English video. [Viewing notes](demos/README.md) explain each scene and the aggregate results.
+
+## Results at a glance
+
+| Task | Baseline | Our program | Result · baseline → ours | Speedup |
+|---|---|---|---|---|
+| [Camera motion](camera/)<br>17 indoor videos | WildPose · 1.045B params<br>A10 + 4 CPU cores | [758 lines](compact/hz604.py)<br>2 CPU cores | Mean ATE **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>Inference |
+| [Retargeting](pivot/)<br>G1 · 52 new clips | EMR<br>3,627 lines | [Pivot Lite](compact/pivot_lite.py)<br>105 lines | Tracking error **−9.9%**<br>38.62 → 34.80 mm | **3.01×**<br>Retargeting |
+| [Arm planning](planning/)<br>Baxter under load | VAMP + TOPPRA<br>1 CPU core | [Search](compact/load.cpp) + [timing](compact/pace.cpp)<br>397 lines · 1 CPU core | 200 ms deadline · **+150 passes**<br>261 → 411 of 576 | **2.84×**<br>Planning |
+| [Multi-object tracking](tracking/)<br>SportsMOT · 45 videos | TDLP-bbox · 20.77M params<br>A10 GPU | [GapReturn](compact/gap_return.py)<br>119 lines · 1 CPU thread | HOTA **+0.133**<br>77.859 → 77.992<br>IDF1 −3.234 | **≈149×**<br>Association |
+
+Speedups cover the named stage. With the detector fixed, association time fell from **22.595 to 0.152 ms/frame**. The Baxter deadline includes verification and replay. Both G1 methods completed **51/52** clips with the same SONIC controller. One revision adapted Pivot Lite to H2.
+
+Both robot studies ran in simulation. The camera re-evaluation includes one video used for diagnosis. [Evaluation details](docs/evaluation.md) · [Full results and Skill (PDF)](docs/Heuristic-Learning-EN.pdf)
 
 ## The skill and our two extensions
 
@@ -28,17 +41,6 @@ $skill-installer install https://github.com/giogio444/heuristic-learning/tree/ma
 After installation, restart Codex and try it on a specific failure.
 
 > $heuristic-learning The reference pose is closer to the demonstration, but the robot tracks it less accurately. What is the smallest replay experiment that would tell us which rule to change?
-
-## Four experiments
-
-| Task | What changed | Result on the stated evaluation |
-|---|---|---|
-| [Camera motion](camera/) | Compare overlapping reconstructions to detect drift caused by moving foregrounds. | On 17 indoor sequences, **6.95 vs. 10.56 mm** mean ATE and **6.42×** inference speed versus WildPose on one A10 plus four CPU cores. |
-| [Motion retargeting](pivot/) | Let the pelvis share a forward bend the waist cannot track. | On 52 new G1 clips, **9.9% lower tracking error** than EMR. Both completed 51 clips. One round of edits transferred the solver to H2. |
-| [Motion planning](planning/) | Cross two path searches with two ways to assign speeds under load. | On Baxter, **411/576** requests passed within 200 ms including validation and replay, versus **306/576** for the best single change. |
-| [Multi-object tracking](tracking/) | Keep the detector. Use nearby tracks to resolve identities after missed detections. | On 45 SportsMOT validation clips, the 119-line GapReturn replaced a 20.77M-parameter association model. HOTA was **77.992 vs. 77.859** and IDF1 fell by **3.234 points**. |
-
-Robotics results come from simulation. The camera comparison reuses previously evaluated sequences. Tracking results depend on appearance features and access to future frames. See [evaluation scope](docs/evaluation.md) for the split, hardware and failure rules.
 
 ## Start with the evidence
 
