@@ -1,15 +1,55 @@
-# Heuristic Learning
+# [Applications and Extensions of Heuristic Learning](docs/Heuristic-Learning-EN.pdf)
 
-**English** · [简体中文](README.zh-CN.md)　/　[Paper (PDF)](docs/Heuristic-Learning-EN.pdf) · [Skill](skills/heuristic-learning/SKILL.en.md) · [Evaluation](docs/evaluation.md) · [Compact code](compact/) · [Demos](demos/) · [MIT](LICENSE)
+**Jiachen Zeng · Xiaoxiao Long** &nbsp; · &nbsp; Nanjing University
 
-We applied [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/) to **monocular camera motion recovery, humanoid motion retargeting, robot arm motion planning, and multi-object tracking**, with strong results across all four tasks.
+**[📄 Read the paper (PDF)](docs/Heuristic-Learning-EN.pdf)** &nbsp; · &nbsp; [Skill](skills/heuristic-learning/SKILL.en.md) · [Compact code](compact/) · [Evaluation](docs/evaluation.md) · [Demos](demos/README.md) · [简体中文](README.zh-CN.md)
 
-| [Camera motion · 35 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4) | [G1 motion retargeting · 24 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4) |
-|:---:|:---:|
-| [![Two estimates of the same camera trajectory against ground truth](demos/camera.en.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4) | [![A G1 landing the same jump under two different references](demos/pivot.en.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4) |
-| 758 lines on two CPU cores vs. WildPose, a 1.045B-parameter model | 3,679 bytes of retargeting code, with the same SONIC controller |
+Can a small program match a learned model or make a robot easier to control? We extend [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/) to optimize programs together and replace complex modules one decision at a time.
 
-Select a preview to open the English video. [Viewing notes](demos/README.md) explain each scene and the aggregate results.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Camera motion** · [35.2 s · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4)
+
+https://github.com/user-attachments/assets/1e0978a7-a263-471e-a645-88520f58ace6
+
+Two CPU cores vs. WildPose (1.045B parameters)
+
+</td>
+<td width="50%" valign="top">
+
+**G1 retargeting** · [23.8 s · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4)
+
+https://github.com/user-attachments/assets/1b81b71b-1369-4c31-8100-6668c38b7154
+
+One jump, two references, the same controller
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Baxter planning** · [28 s · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/planning.en.mp4)
+
+https://github.com/user-attachments/assets/c9a70a04-65f0-4275-98db-475ee6a6839d
+
+A 14-joint detour around a shelf
+
+</td>
+<td width="50%" valign="top">
+
+**Multi-object tracking** · [29 s · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/tracking.en.mp4)
+
+https://github.com/user-attachments/assets/51f012ba-3a82-4e31-8bad-24c0d2b11b98
+
+119 lines vs. a 20.77M-parameter association model
+
+</td>
+</tr>
+</table>
+
+[Full-width videos, timestamps and sources](demos/README.md) · Click MP4 for a direct copy.
 
 ## Results at a glance
 
@@ -50,7 +90,7 @@ cd heuristic-learning
 python evidence/check.py
 ```
 
-Only the Python standard library is needed. The check verifies all four video files and all **13 measured source files**, then recomputes comparisons from the released records. For example, the 17 per-sequence times give 20.4 minutes on two CPU cores and 131.4 minutes for WildPose. This runs no models.
+Only the Python standard library is needed. The check verifies all eight video files and all **13 measured source files**, then recomputes comparisons from the released records. For example, the 17 per-sequence times give 20.4 minutes on two CPU cores and 131.4 minutes for WildPose. This runs no models.
 
 To exercise the vision code with synthetic inputs, use a fresh Python 3.12 environment.
 

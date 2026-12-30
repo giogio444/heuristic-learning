@@ -1,15 +1,55 @@
-# 启发式学习
+# [启发式学习的应用与扩展](docs/Heuristic-Learning-EN.pdf)
 
-[English](README.md) · **简体中文**　/　[论文（PDF）](docs/Heuristic-Learning-EN.pdf) · [启发式学习 Skill](skills/heuristic-learning/SKILL.md) · [评测说明](docs/evaluation.md) · [极简源码](compact/) · [演示视频](demos/README.zh-CN.md) · [MIT 许可](LICENSE)
+**Jiachen Zeng · Xiaoxiao Long** &nbsp; · &nbsp; 南京大学
 
-我们将翁家翌提出的[启发式学习](https://trinkle23897.github.io/learning-beyond-gradients/)应用于**单目相机运动恢复、人形机器人动作重定向、机械臂运动规划和多目标跟踪**，在这四项任务上都取得了出色的效果。
+**[📄 阅读论文（英文 PDF）](docs/Heuristic-Learning-EN.pdf)** &nbsp; · &nbsp; [启发式学习 Skill](skills/heuristic-learning/SKILL.md) · [极简源码](compact/) · [评测说明](docs/evaluation.md) · [演示视频](demos/README.zh-CN.md) · [English](README.md)
 
-| [单目相机运动恢复 · 35 秒](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) | [G1 动作重定向 · 24 秒](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) |
-|:---:|:---:|
-| [![两种相机轨迹估计与真值对比](demos/camera.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4) | [![同一控制器跟踪两条不同的跳跃参考轨迹](demos/pivot.jpg)](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4) |
-| 双核 CPU 上的 758 行代码，与 10.45 亿参数的 WildPose 对比 | 同一个 SONIC 控制器，重定向程序只有 3,679 字节 |
+一小段程序能否媲美神经网络，或让机器人更容易跟上人的动作？我们在四项任务中验证了[翁家翌提出的启发式学习](https://trinkle23897.github.io/learning-beyond-gradients/)，并将它扩展到跨模块联合优化和复杂模块的逐步替换。
 
-点击画面打开中文版视频。[演示说明](demos/README.zh-CN.md)列出了每个镜头的片段来源和统计范围。
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**单目相机运动恢复** · [35.2 秒 · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.mp4)
+
+https://github.com/user-attachments/assets/4b09dbbf-41c7-4487-a835-1d7afeae2897
+
+双核 CPU 对比 10.45 亿参数的 WildPose
+
+</td>
+<td width="50%" valign="top">
+
+**G1 动作重定向** · [23.8 秒 · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.mp4)
+
+https://github.com/user-attachments/assets/e58bdbe7-356d-4416-87c3-0d5bcfb70d54
+
+同一次跳跃，两条参考轨迹，共用一个控制器
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Baxter 双臂规划** · [28 秒 · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/planning.mp4)
+
+https://github.com/user-attachments/assets/3f8023ec-18ad-40ae-8858-bdb6be82b7fc
+
+14 个关节如何配合绕过隔板
+
+</td>
+<td width="50%" valign="top">
+
+**多目标跟踪** · [29 秒 · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/tracking.mp4)
+
+https://github.com/user-attachments/assets/95a7565f-38e8-4333-aaf3-77bd3c3677ee
+
+119 行代码对比 2,077 万参数的关联网络
+
+</td>
+</tr>
+</table>
+
+[单栏大画面、分镜时间和数据来源](demos/README.zh-CN.md) · 点击 MP4 可打开原文件。
 
 ## 四项任务的主要结果
 
@@ -50,7 +90,7 @@ cd heuristic-learning
 python evidence/check.py
 ```
 
-第一步只需 Python 标准库。脚本核验两支视频的中英文版本和 **13 份实测源码**，再从随附记录重算结果。例如，逐段累加 17 段视频的推理用时，双核 CPU 为 20.4 分钟，WildPose 为 131.4 分钟。核算过程不加载模型。
+第一步只需 Python 标准库。脚本核验四支视频的中英文版本和 **13 份实测源码**，再从随附记录重算结果。例如，逐段累加 17 段视频的推理用时，双核 CPU 为 20.4 分钟，WildPose 为 131.4 分钟。核算过程不加载模型。
 
 在新的 Python 3.12 环境中运行以下命令，可以用合成输入检查视觉程序，并测试四个评测入口。
 

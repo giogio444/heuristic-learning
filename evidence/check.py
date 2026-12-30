@@ -34,7 +34,8 @@ def run():
         assert digest(ROOT / path) == sha, path
     print(f"Verified {len(files)} measured source files.")
     videos = read("video-check.json")
-    assert set(videos) == {"Camera", "Pivot", "Camera.en", "Pivot.en"}
+    tasks = ("Camera", "Pivot", "Planning", "Tracking")
+    assert set(videos) == {task + lang for task in tasks for lang in ("", ".en")}
     for name, clip in videos.items():
         video = ROOT / "demos" / (name.lower() + ".mp4")
         base = videos[name.split(".")[0]]

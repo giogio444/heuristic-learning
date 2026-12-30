@@ -19,7 +19,11 @@ Jiayi Weng introduced the approach in [Learning Beyond Gradients](https://trinkl
 - [EMR](https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.2.10) provides evaluation interfaces and the comparison retargeter. The G1 video uses a Unitree G1 model, [MuJoCo](https://github.com/google-deepmind/mujoco) and [NVIDIA GEAR-SONIC](https://huggingface.co/nvidia/GEAR-SONIC/tree/6733128a3d8a523b1418b06bca3cdf61c8b0987f). The H2 comparison uses TRACE.
 - The planners use [VAMP](https://github.com/KavrakiLab/vamp) headers and robot models. Comparisons include [pRRTC](https://arxiv.org/abs/2503.06757) on MotionBenchMaker and [TOPPRA](https://github.com/hungpham2511/toppra) for time parameterization. See the [build guide](../planning/README.md) for external components.
 
+The planning video uses a simplified rendering of Baxter driven by the [compact geometric planner](../compact/baxter.cpp) on a generated shelf layout. The replay follows the robot's joint path at uniform arc-length intervals. The timing and success counts come from separate benchmarks.
+
 ## Multi-object tracking
+
+The tracking demo uses cropped, silent excerpts of sequences 0007 and 0030 from [DanceTrack](https://github.com/DanceTrack/DanceTrack), *DanceTrack: Multi-Object Tracking in Uniform Appearance and Diverse Motion*, Peize Sun et al., CVPR 2022. We added tracker outputs, captions and a slow-motion replay for research illustration. The authors release the annotations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rights to the footage remain with the original creators.
 
 - [DanceTrack](https://github.com/DanceTrack/DanceTrack) and [SportsMOT](https://github.com/MCG-NJU/SportsMOT) provide benchmark sequences. Shared inputs come from [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX) and, for appearance-enabled comparisons, [OSNet](https://github.com/KaiyangZhou/deep-person-reid).
 - [TDLP-bbox](https://arxiv.org/abs/2512.22105), [SparseTrack](https://github.com/hustvl/SparseTrack), [ARC-SORT](https://github.com/Athlitix/arcsort) and [TrackEval](https://github.com/JonathonLuiten/TrackEval) provide comparison methods and evaluation tools.

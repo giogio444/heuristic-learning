@@ -74,5 +74,89 @@
     "seconds": 23.8,
     "width": 1920,
     "height": 1080
+  },
+  "Planning.en": {
+    "sha256": "313ec0a2bbae9b4bfb0f6eb5b2dca8f0888418bc501c4aa1cbbc028c0180b056",
+    "size": 3109231,
+    "frames": 840,
+    "preview_frames": [
+      0,
+      127,
+      158,
+      210,
+      301,
+      365,
+      432,
+      510,
+      700,
+      809
+    ],
+    "fps": 30,
+    "seconds": 28.0,
+    "width": 1920,
+    "height": 1080
+  },
+  "Planning": {
+    "sha256": "6a4ff58202a8a63bc0b6226f8711e23d42cd0fc18e79135e614906a785bf4482",
+    "size": 3121895,
+    "frames": 840,
+    "preview_frames": [
+      0,
+      127,
+      158,
+      210,
+      301,
+      365,
+      432,
+      510,
+      700,
+      809
+    ],
+    "fps": 30,
+    "seconds": 28.0,
+    "width": 1920,
+    "height": 1080
+  },
+  "Tracking.en": {
+    "sha256": "f124ea55fa4bc130879ad30e84c63f9628a606946c5b5aa780db58dbd26299e7",
+    "size": 11676483,
+    "frames": 870,
+    "preview_frames": [
+      0,
+      122,
+      213,
+      283,
+      389,
+      477,
+      560,
+      640,
+      735,
+      861
+    ],
+    "fps": 30,
+    "seconds": 29.0,
+    "width": 1920,
+    "height": 1080
+  },
+  "Tracking": {
+    "sha256": "b70860ac887e69b6347c633f81e4d118d34ed81352648d61aadddde30d1b887e",
+    "size": 11607909,
+    "frames": 870,
+    "preview_frames": [
+      0,
+      122,
+      213,
+      283,
+      389,
+      477,
+      560,
+      640,
+      735,
+      861
+    ],
+    "fps": 30,
+    "seconds": 29.0,
+    "width": 1920,
+    "height": 1080
   }
 }
