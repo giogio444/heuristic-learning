@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from statistics import mean, median
 from itertools import accumulate
-from math import sqrt
+from math import dist, isclose, sqrt
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -42,6 +42,20 @@ def run():
         assert all(clip[k] == base[k] for k in ("frames", "fps", "width", "height", "seconds"))
         assert digest(video) == clip["sha256"] and video.stat().st_size == clip["size"], video
         print(f"{video.name} verified, {clip['frames']} frames.")
+    shelf = read("shelf.json")
+    paths = shelf["methods"]
+    assert paths["compact"]["source"] == files["compact/baxter.cpp"]
+    assert (ROOT / "compact/baxter.cpp").stat().st_size == 11267
+    assert sum(f["bytes"] for f in shelf["pRRTC_source"]) == 80428
+    assert sum(f["lines"] for f in shelf["pRRTC_source"]) == 1582
+    for i in (0, -1):
+        assert paths["compact"]["path"][i] == paths["pRRTC"]["path"][i]
+    for method, record in paths.items():
+        waypoints = record["path"]
+        assert all(len(q) == 14 for q in waypoints)
+        length = sum(dist(a, b) for a, b in zip(waypoints, waypoints[1:]))
+        assert isclose(length, record["length"])
+        print(f"Baxter rack, {method}: {len(waypoints)} waypoints, length {length:.3f}")
     jump = read("jump.json")
     assert all(jump[m]["complete"] == 0 for m in ("lite", "emr"))
     print("CMU 88_11 tracking error (mm)", *(round(jump[m]["track"], 2) for m in ("lite", "emr")))

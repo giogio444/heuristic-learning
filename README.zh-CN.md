@@ -32,18 +32,18 @@ https://github.com/user-attachments/assets/e58bdbe7-356d-4416-87c3-0d5bcfb70d54
 
 **Baxter 双臂规划** · [28 秒 · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/planning.mp4)
 
-https://github.com/user-attachments/assets/3f8023ec-18ad-40ae-8858-bdb6be82b7fc
+https://github.com/user-attachments/assets/24cdba97-75a2-4b18-8cd3-442cf5811a46
 
-14 个关节如何配合绕过隔板
+让双臂绕开隔板伸到下一层，和 pRRTC 同场对比
 
 </td>
 <td width="50%" valign="top">
 
 **多目标跟踪** · [29 秒 · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/tracking.mp4)
 
-https://github.com/user-attachments/assets/95a7565f-38e8-4333-aaf3-77bd3c3677ee
+https://github.com/user-attachments/assets/f6695bb4-5404-4493-b091-3d66de38598b
 
-119 行代码对比 2,077 万参数的关联网络
+舞者交叉后，119 行代码还能认出同一个人吗？
 
 </td>
 </tr>
@@ -57,10 +57,10 @@ https://github.com/user-attachments/assets/95a7565f-38e8-4333-aaf3-77bd3c3677ee
 |---|---|---|---|---|
 | [相机运动恢复](camera/)<br>17 段室内视频 | WildPose · 10.45 亿参数<br>A10 + 4 核 CPU | [758 行](compact/hz604.py)<br>双核 CPU | 平均轨迹误差 **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>推理 |
 | [动作重定向](pivot/)<br>G1 · 52 段新动作 | EMR<br>3,627 行 | [Pivot Lite](compact/pivot_lite.py)<br>105 行 | 跟踪误差 **−9.9%**<br>38.62 → 34.80 mm | **3.01×**<br>重定向 |
-| [机械臂规划](planning/)<br>Baxter 双臂带载 | VAMP + TOPPRA<br>单核 CPU | [路径搜索](compact/load.cpp) + [配速](compact/pace.cpp)<br>397 行 · 单核 CPU | 200 ms 内**多通过 150 次**<br>261 → 411 次，共 576 次 | **2.84×**<br>规划 |
+| [双臂规划](planning/#geometry-and-transfer)<br>Baxter · 1,470 条 | pRRTC · 1,582 行<br>A10 GPU | [388 行](compact/baxter.cpp)<br>单核 CPU | 通过复核 **+78 条**<br>1,390 → 1,468 | **28.93×**<br>逐题完整调用 |
 | [多目标跟踪](tracking/)<br>SportsMOT · 45 段 | TDLP-bbox · 2,077 万参数<br>A10 GPU | [GapReturn](compact/gap_return.py)<br>119 行 · CPU 单线程 | HOTA **+0.133**<br>77.859 → 77.992<br>IDF1 −3.234 | **约 149×**<br>身份关联 |
 
-加速比只计算表中标明的阶段。固定检测器后，身份关联耗时从每帧 **22.595 ms 降到 0.152 ms**。Baxter 的 200 ms 限时包含独立复核和回放。G1 两种方法使用同一个 SONIC 控制器，均完成 **51/52** 段动作。Pivot Lite 只改写一轮就适配了 H2。
+加速比只计算表中标明的阶段。固定检测器后，身份关联耗时从每帧 **22.595 ms 降到 0.152 ms**。Baxter 的逐题完整调用从 219.843 降至 7.599 ms。pRRTC 每题初始化、传输并重置 GPU，这部分包含在完整调用中。[分项计时与源码统计](planning/#geometry-and-transfer)另列。G1 两种方法使用同一个 SONIC 控制器，均完成 **51/52** 段动作。Pivot Lite 只改写一轮就适配了 H2。
 
 两项机器人实验均在仿真中完成。相机评测包含一段开发时用过的视频。[评测说明](docs/evaluation.md) · [完整结果与 Skill（论文 PDF）](docs/Heuristic-Learning-EN.pdf)
 
@@ -68,7 +68,7 @@ https://github.com/user-attachments/assets/95a7565f-38e8-4333-aaf3-77bd3c3677ee
 
 我们的 [Skill](skills/heuristic-learning/SKILL.md) 以翁家翌在 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/) 中公开的 [ImageNet 修订版探索策略](https://trinkle23897.github.io/beating-neural-nets/prompts/imagenet/6.3/revised/explore-policy/SKILL.md) 为基础。翁家翌已提出交叉检验两项改动的相互影响，并在成绩提高后尝试删减旧规则。我们保留了原有的五种实验建议，针对多模块系统补充了两种。
 
-**1. 跨模块联合优化。** 用系统最终表现决定怎样改写不同类型的程序，以及它们之间传递什么信息。模块之间无需传递梯度。在 [G1](pivot/) 上，我们固定控制器，让骨盆分担一部分腰部前倾。[30 段开发动作中有 15 段](evidence/pelvis-30.json)的参考姿态与人体示范偏差增大，机器人却更容易跟上，最终动作也更接近示范。在 [Baxter](planning/) 上，路径搜索和配速都可以改。交叉测试四种组合后，联合改写在 200 ms 内完成了 411 次规划、复核与回放，比最佳单项改写[多 105 次](evidence/planning.csv)。
+**1. 跨模块联合优化。** 用系统最终表现决定怎样改写不同类型的程序，以及它们之间传递什么信息。模块之间无需传递梯度。在 [G1](pivot/) 上，我们固定控制器，让骨盆分担一部分腰部前倾。[30 段开发动作中有 15 段](evidence/pelvis-30.json)的参考姿态与人体示范偏差增大，机器人却更容易跟上，最终动作也更接近示范。另一次 [Baxter 带载实验](planning/) 允许同时改动路径搜索和配速。576 次试验中，联合优化后有 411 次在 200 ms 内完成规划、复核与回放，比 VAMP + TOPPRA 多 150 次，比最佳单项改写[多 105 次](evidence/planning.csv)。
 
 **2. 用简单规则逐步替换复杂模块。** 固定输入，先让一条简单规则接手一个决定，再回放新旧方法意见不同的样本，判断哪些能力仍需保留。[GapReturn](tracking/) 保留了检测器，把判断目标身份的工作从关联网络交给了 119 行程序。在 SportsMOT 上，综合跟踪得分 HOTA 几乎没变，衡量身份保持能力的 IDF1 却下降了 3.234 分。回放球员身份互换的片段，就能看出简单规则在哪些情况下还不够用。
 

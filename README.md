@@ -32,18 +32,18 @@ One jump, two references, the same controller
 
 **Baxter planning** · [28 s · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/planning.en.mp4)
 
-https://github.com/user-attachments/assets/c9a70a04-65f0-4275-98db-475ee6a6839d
+https://github.com/user-attachments/assets/dc6ecf95-88f4-447b-a933-ff9549bbdce5
 
-A 14-joint detour around a shelf
+Move both hands down a shelf. Compare with pRRTC.
 
 </td>
 <td width="50%" valign="top">
 
 **Multi-object tracking** · [29 s · MP4](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/tracking.en.mp4)
 
-https://github.com/user-attachments/assets/51f012ba-3a82-4e31-8bad-24c0d2b11b98
+https://github.com/user-attachments/assets/46223ab1-2a0e-477f-a91f-3c493ef18ac7
 
-119 lines vs. a 20.77M-parameter association model
+Can 119 lines follow a dancer through a crossing?
 
 </td>
 </tr>
@@ -57,10 +57,10 @@ https://github.com/user-attachments/assets/51f012ba-3a82-4e31-8bad-24c0d2b11b98
 |---|---|---|---|---|
 | [Camera motion](camera/)<br>17 indoor videos | WildPose · 1.045B params<br>A10 + 4 CPU cores | [758 lines](compact/hz604.py)<br>2 CPU cores | Mean ATE **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>Inference |
 | [Retargeting](pivot/)<br>G1 · 52 new clips | EMR<br>3,627 lines | [Pivot Lite](compact/pivot_lite.py)<br>105 lines | Tracking error **−9.9%**<br>38.62 → 34.80 mm | **3.01×**<br>Retargeting |
-| [Arm planning](planning/)<br>Baxter under load | VAMP + TOPPRA<br>1 CPU core | [Search](compact/load.cpp) + [timing](compact/pace.cpp)<br>397 lines · 1 CPU core | 200 ms deadline · **+150 passes**<br>261 → 411 of 576 | **2.84×**<br>Planning |
+| [Arm planning](planning/#geometry-and-transfer)<br>Baxter · 1,470 requests | pRRTC · 1,582 lines<br>A10 GPU | [388 lines](compact/baxter.cpp)<br>1 CPU core | **+78** valid paths<br>1,390 → 1,468 | **28.93×**<br>Full call per request |
 | [Multi-object tracking](tracking/)<br>SportsMOT · 45 videos | TDLP-bbox · 20.77M params<br>A10 GPU | [GapReturn](compact/gap_return.py)<br>119 lines · 1 CPU thread | HOTA **+0.133**<br>77.859 → 77.992<br>IDF1 −3.234 | **≈149×**<br>Association |
 
-Speedups cover the named stage. With the detector fixed, association time fell from **22.595 to 0.152 ms/frame**. The Baxter deadline includes verification and replay. Both G1 methods completed **51/52** clips with the same SONIC controller. One revision adapted Pivot Lite to H2.
+Speedups cover the named stage. With the detector fixed, association time fell from **22.595 to 0.152 ms/frame**. On Baxter, full calls averaged 219.843 and 7.599 ms. This comparison includes pRRTC’s per-request GPU setup, transfers and reset. [Timing and source counts](planning/#geometry-and-transfer) give the breakdown. Both G1 methods completed **51/52** clips with the same SONIC controller. One revision adapted Pivot Lite to H2.
 
 Both robot studies ran in simulation. The camera re-evaluation includes one video used for diagnosis. [Evaluation details](docs/evaluation.md) · [Full results and Skill (PDF)](docs/Heuristic-Learning-EN.pdf)
 
@@ -68,7 +68,7 @@ Both robot studies ran in simulation. The camera re-evaluation includes one vide
 
 Our [Heuristic Learning skill](skills/heuristic-learning/SKILL.md) builds on Jiayi Weng’s [revised ImageNet exploration policy](https://trinkle23897.github.io/beating-neural-nets/prompts/imagenet/6.3/revised/explore-policy/SKILL.md) from [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/). His policy already tests how two edits interact and prunes rules after a gain. We kept its five experiment prompts and added two for systems with multiple components.
 
-**1. Joint optimization across modules.** Use the final outcome to revise both the programs and the information they exchange. No gradients need to pass between them. On [G1](pivot/), we kept the controller fixed and shifted part of the forward lean from the waist to the pelvis. In [15 of 30 development clips](evidence/pelvis-30.json), the reference pose became less accurate, yet the robot tracked it better and moved closer to the human demonstration. On [Baxter](planning/), we could change both path search and timing. Testing all four combinations showed that changing both yielded [105 more on-time completions](evidence/planning.csv) than the best single change.
+**1. Joint optimization across modules.** Use the final outcome to revise both the programs and the information they exchange. No gradients need to pass between them. On [G1](pivot/), we kept the controller fixed and shifted part of the forward lean from the waist to the pelvis. In [15 of 30 development clips](evidence/pelvis-30.json), the reference pose became less accurate, yet the robot tracked it better and moved closer to the human demonstration. On [Baxter](planning/), we could change both path search and timing. In a separate test under load, 411 of 576 trials finished within 200 ms, up from 261 with VAMP + TOPPRA and [306 with the best single change](evidence/planning.csv).
 
 **2. Replace complex modules one decision at a time.** Keep the inputs fixed, give one decision to a simple rule and replay the cases where the rule and the original module disagree. In [GapReturn](tracking/), we kept the detector and replaced the network that assigns identities. On SportsMOT, HOTA barely changed while IDF1 fell by 3.234 points. Replaying the identity switches tells us which decisions still need work.
 

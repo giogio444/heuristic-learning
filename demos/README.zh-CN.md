@@ -27,21 +27,22 @@ https://github.com/user-attachments/assets/e58bdbe7-356d-4416-87c3-0d5bcfb70d54
 
 ## Baxter 双臂规划
 
-https://github.com/user-attachments/assets/3f8023ec-18ad-40ae-8858-bdb6be82b7fc
+https://github.com/user-attachments/assets/24cdba97-75a2-4b18-8cd3-442cf5811a46
 
-[下载 MP4 · 28 秒 · 3.1 MB](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/planning.mp4)
+[下载 MP4 · 28 秒 · 4.5 MB](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/planning.mp4)
 
-- **0–6 秒**　双手要从上层移到下一层。如果让 14 个关节从起点直接插值到终点，前臂会撞上隔板。红圈标出首次检测到的接触位置。
-- **6–15.5 秒**　前后两个视角同步回放[388 行规划程序](../compact/baxter.cpp)求出的路径。双臂先收回，绕过隔板再伸入。画面采用简化外形，沿关节路径等弧长取 241 个姿态。这个货架场景单独生成，不计入评测。
-- **15.5–19.5 秒**　在 [MotionBenchMaker](../planning/README.md#geometry-and-transfer) 的 1,470 条请求中，独立复核通过了我们的 1,468 条路径和 pRRTC 的 1,390 条路径。
-- **19.5–28 秒**　另一组[带载实验](../evidence/planning.csv)要求规划、校验和回放合计在 200 毫秒内完成。VAMP + TOPPRA 通过 261 次，最好的单项改动通过 306 次。联合优化[路径搜索](../compact/load.cpp)和[时间分配](../compact/pace.cpp)后通过 411 次。片尾的平均耗时只计规划。
+- **0–5.5 秒**　让双手从上层伸到下一层。直接对 14 个关节插值时，前臂会碰到隔板，红圈标出了第一次检测到的接触。
+- **5.5–15.5 秒**　同一台 Baxter、同一个货架、相同的起点和目标。左边是[极简程序](../compact/baxter.cpp)，右边是 [pRRTC](https://github.com/CoMMALab/pRRTC/tree/6a516f73438f3ff6f06206d01be1bc9afb84670a)。两条[实测路径](../evidence/shelf.json)均通过离散碰撞复核。这个例子的关节路径长度为 19.10 和 48.77。两条路径都按等弧长回放 8 秒，画面速度不代表求解耗时。
+- **15.5–20 秒**　左右臂先分别找路，再按[各自走过的路径比例](../compact/baxter.cpp#L301-L327)同步。合并后检查双臂是否相撞。
+- **20–28 秒**　在 [MotionBenchMaker 的 1,470 条请求](../planning/README.md#geometry-and-transfer)上，分别有 1,468 和 1,390 条路径通过复核。程序规模只统计规划源码。完整调用含 pRRTC 每题的设备初始化、传输和重置。前面的货架是单独生成的演示场景。
 
 ## 多目标跟踪
 
-https://github.com/user-attachments/assets/95a7565f-38e8-4333-aaf3-77bd3c3677ee
+https://github.com/user-attachments/assets/f6695bb4-5404-4493-b091-3d66de38598b
 
-[下载 MP4 · 29 秒 · 11.6 MB](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/tracking.mp4)
+[下载 MP4 · 29 秒 · 11.5 MB](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/tracking.mp4)
 
-- **0–18 秒**　两种方法接收相同的检测框和置信度。黄框跟随原编号，蓝框标出 TDLP-bbox 给同一舞者分配的新编号。在 DanceTrack 0007 中，5 号变成 7 号，在 0030 中，2 号变成 1 号。第一段交叉处有慢放，算法没有输出的帧不补框。
+- **0–3 秒**　左边是原视频，右边是 GapReturn 给舞者分配的编号。先看 1 号。
+- **3–18 秒**　两种方法接收相同的检测框和置信度。黄框跟随原编号，蓝框标出 TDLP-bbox 给同一舞者分配的新编号。在 DanceTrack 0007 中，5 号变成 7 号，在 0030 中，2 号变成 1 号。第一段交叉处有慢放，算法没有输出的帧不补框。
 - **18–23 秒**　短暂失配后，[GapReturn](../compact/gap_return.py#L9-L14)在预测线段上寻找离检测结果最近的点，给突然减速留出余地。注意第 648 帧重新出现的 1 号。
 - **23–29 秒**　在 [SportsMOT 验证集的 45 段视频](../tracking/README.md)上，单线程 CPU 的身份关联耗时从对照方法在 A10 上的 22.595 降至 0.152 毫秒/帧，不含检测。HOTA 接近，IDF1 低 3.234 分。前面的两个交叉镜头是特意选出的成功案例，在 [DanceTrack 的 9 段复核视频](../evidence/tracking.csv)上，TDLP-bbox 的 HOTA 更高，为 71.857，GapReturn 为 67.987。

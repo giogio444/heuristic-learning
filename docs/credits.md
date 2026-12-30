@@ -19,7 +19,7 @@ Jiayi Weng introduced the approach in [Learning Beyond Gradients](https://trinkl
 - [EMR](https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.2.10) provides evaluation interfaces and the comparison retargeter. The G1 video uses a Unitree G1 model, [MuJoCo](https://github.com/google-deepmind/mujoco) and [NVIDIA GEAR-SONIC](https://huggingface.co/nvidia/GEAR-SONIC/tree/6733128a3d8a523b1418b06bca3cdf61c8b0987f). The H2 comparison uses TRACE.
 - The planners use [VAMP](https://github.com/KavrakiLab/vamp) headers and robot models. Comparisons include [pRRTC](https://arxiv.org/abs/2503.06757) on MotionBenchMaker and [TOPPRA](https://github.com/hungpham2511/toppra) for time parameterization. See the [build guide](../planning/README.md) for external components.
 
-The planning video uses a simplified rendering of Baxter driven by the [compact geometric planner](../compact/baxter.cpp) on a generated shelf layout. The replay follows the robot's joint path at uniform arc-length intervals. The timing and success counts come from separate benchmarks.
+The planning video renders a simplified Baxter using [paths](../evidence/shelf.json) from the [compact planner](../compact/baxter.cpp) and [pRRTC](https://github.com/CoMMALab/pRRTC/tree/6a516f73438f3ff6f06206d01be1bc9afb84670a) on the same generated shelf. The timing and success counts come from MotionBenchMaker.
 
 ## Multi-object tracking
 

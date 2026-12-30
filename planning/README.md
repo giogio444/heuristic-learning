@@ -71,6 +71,19 @@ On [MotionBenchMaker](https://github.com/KavrakiLab/vamp#datasets), check endpoi
 | Baxter | pRRTC | 1,469/1,470 | 1,390 | 12.057 | 31.357 |
 | Baxter | Ours | 1,468/1,470 | 1,468 | 7.028 | 7.038 |
 
-Timing is averaged over returned requests and compares [pRRTC](https://arxiv.org/abs/2503.06757) A10 kernel time to single-core CPU solving. This geometric benchmark omits load timing.
+The last column averages over returned paths. It compares [pRRTC](https://arxiv.org/abs/2503.06757) A10 kernel time with single-core CPU solve time. The geometric benchmark has no payload or timing stage.
+
+### Baxter demo and cost
+
+| Planner | Planning source | Nonblank, noncomment lines | Mean solve or kernel | Mean full call |
+|---|---:|---:|---:|---:|
+| [pRRTC](https://github.com/CoMMALab/pRRTC/tree/6a516f73438f3ff6f06206d01be1bc9afb84670a/src/planning) · A10 | 80,428 B | 1,582 | 31.357 ms | 219.843 ms |
+| [Compact planner](../compact/baxter.cpp) · one CPU core | 11,267 B | 388 | 7.038 ms | 7.599 ms |
+
+Full calls run from input preparation to path return across all 1,470 requests, including failures and a 12 s timeout. External validation is timed separately. The **28.93×** ratio applies to this per-request interface, which initializes, transfers to and resets the GPU for every query. Reusing a GPU context would change that comparison. The pRRTC times come from the recorded A10 evaluation. The compact solver was rechecked on a Xeon Platinum 8369B.
+
+The [source manifest and paths](../evidence/shelf.json) list the five upstream planning files, their hashes and the two waypoint sequences. We count the full compact C++ file and the upstream planning sources, excluding external dependencies, evaluation code and robot geometry. Source size measures code volume, not runtime memory.
+
+The [video](../demos/README.md#baxter-planning) uses a separate generated rack (seed 193711, case 9) with identical endpoints and obstacles. We selected the rack for its blocked direct motion before running pRRTC. The reference GPU planner ran on a development RTX 4090 for this visualization. Both paths passed the same discrete checks at joint-space intervals of at most 1/320. The compact path measures 19.10 versus 48.77 for pRRTC. Playback uses equal fractions of arc length and the same eight-second duration for both. This example contributes no benchmark scores or timings.
 
 For the separate transfer test on 128 held-out single-arm layouts, P1 and P5 each passed 127. On the 126 shared successes mean solve time fell from 1.077 to 0.607 ms (43.64% using unrounded times). P5 was faster on only 45 of those layouts. Savings came largely from slow cases. P5 uses the fingertip Jacobian to bias samples early in the search.

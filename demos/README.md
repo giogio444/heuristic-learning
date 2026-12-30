@@ -27,21 +27,22 @@ https://github.com/user-attachments/assets/1b81b71b-1369-4c31-8100-6668c38b7154
 
 ## Baxter planning
 
-https://github.com/user-attachments/assets/c9a70a04-65f0-4275-98db-475ee6a6839d
+https://github.com/user-attachments/assets/dc6ecf95-88f4-447b-a933-ff9549bbdce5
 
-[Download MP4 · 28 s · 3.1 MB](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/planning.en.mp4)
+[Download MP4 · 28 s · 4.5 MB](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/planning.en.mp4)
 
-- **0–6 s.** Move both hands down a level. The red ring marks the first sampled shelf contact when the 14 joint angles move directly from start to goal.
-- **6–15.5 s.** Two views of the same [388-line planner’s path](../compact/baxter.cpp). The hands pull back, clear the shelf and reach in again. We replay 241 equally spaced samples along the joint path, with a simplified robot shell. This generated rack was selected for illustration and is outside the benchmark.
-- **15.5–19.5 s.** On [MotionBenchMaker](../planning/README.md#geometry-and-transfer), 1,468 of 1,470 paths passed independent checks, compared with 1,390 for pRRTC.
-- **19.5–28 s.** A [separate experiment](../evidence/planning.csv) tests [search](../compact/load.cpp) and [timing](../compact/pace.cpp) under load. Planning, validation and replay together must finish within 200 ms. Changing both yielded 411 passes, up from 261 with VAMP + TOPPRA and 306 with the best single change. The final milliseconds measure planning alone.
+- **0–5.5 s.** Move both hands down one shelf. Interpolating all 14 joint angles directly makes the forearm hit the shelf. The ring marks the first sampled contact.
+- **5.5–15.5 s.** The [compact planner](../compact/baxter.cpp) and [pRRTC](https://github.com/CoMMALab/pRRTC/tree/6a516f73438f3ff6f06206d01be1bc9afb84670a) share the robot, obstacles, start and goal. Both [recorded paths](../evidence/shelf.json) passed discrete collision checks. Joint-space lengths are 19.10 and 48.77 on this example. Both replays take eight seconds at uniform path progress. The clip does not measure solve time.
+- **15.5–20 s.** Each arm gets its own path. The planner [synchronizes the two](../compact/baxter.cpp#L301-L327) by fractional path length, then checks the combined motion for collisions.
+- **20–28 s.** On [1,470 MotionBenchMaker requests](../planning/README.md#geometry-and-transfer), 1,468 and 1,390 paths passed validation. Size counts planner source. Full calls include pRRTC’s per-request device setup, transfers and reset. The generated shelf example is outside this benchmark.
 
 ## Multi-object tracking
 
-https://github.com/user-attachments/assets/51f012ba-3a82-4e31-8bad-24c0d2b11b98
+https://github.com/user-attachments/assets/46223ab1-2a0e-477f-a91f-3c493ef18ac7
 
-[Download MP4 · 29 s · 11.7 MB](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/tracking.en.mp4)
+[Download MP4 · 29 s · 11.5 MB](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/tracking.en.mp4)
 
-- **0–18 s.** On two selected DanceTrack crossings, both trackers receive the same boxes and scores. Yellow follows the original ID. Cyan marks the new ID assigned to the same dancer by TDLP-bbox. In sequence 0007 it changes from 5 to 7. In 0030 it changes from 2 to 1. The first crossing is slowed down. Missing outputs stay blank.
+- **0–3 s.** The input video plays beside GapReturn’s numbered tracks. Follow the dancer marked 1.
+- **3–18 s.** On two selected DanceTrack crossings, both trackers receive the same boxes and scores. Yellow follows the original ID. Cyan marks the new ID assigned to the same dancer by TDLP-bbox. In sequence 0007 it changes from 5 to 7. In 0030 it changes from 2 to 1. The first crossing is slowed down. Missing outputs stay blank.
 - **18–23 s.** After a gap, [GapReturn](../compact/gap_return.py#L9-L14) compares each detection with the closest point along the predicted segment. This allows the dancer to slow down. Watch ID 1 return at frame 648.
 - **23–29 s.** On [45 SportsMOT validation videos](../tracking/README.md), association takes 0.152 ms/frame on one CPU thread versus 22.595 on an A10. Detector time is excluded. HOTA is close and IDF1 falls by 3.234 points. The two crossings illustrate specific wins. Over the [nine DanceTrack rechecks](../evidence/tracking.csv), TDLP-bbox leads on HOTA, 71.857 to 67.987.
