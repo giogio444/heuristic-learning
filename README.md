@@ -1,10 +1,10 @@
 # Heuristic Learning
 
-**English** · [简体中文](README.zh-CN.md)　/　[Evaluation](docs/evaluation.md) · [Compact code](compact/) · [Demos](demos/) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md)　/　[Skill](skills/heuristic-learning/SKILL.en.md) · [Evaluation](docs/evaluation.md) · [Compact code](compact/) · [Demos](demos/) · [MIT](LICENSE)
 
 A humanoid can imitate a person more faithfully when its **reference pose is less faithful**. In 15 of 30 development clips, moving part of the forward lean from the waist to the pelvis made the reference worse, yet the robot tracked it more closely and ended up closer to the human.
 
-This is the kind of feedback we use to change a program. In [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/), a coding agent studies execution traces, proposes a rule and tests the edit on the same inputs. Here we use downstream behavior to **optimize modules together**, then ask **which parts a small program can replace**. The agent runs during development. The released solvers run without an LLM.
+This is the kind of feedback we use to change a program. In [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/), a coding agent studies execution traces, proposes a rule and tests the edit on the same inputs. The agent runs during development. The released solvers run without an LLM.
 
 | [Camera motion · 35 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/camera.en.mp4) | [G1 motion retargeting · 24 s](https://github.com/giogio444/heuristic-learning/raw/refs/heads/main/demos/pivot.en.mp4) |
 |:---:|:---:|
@@ -12,6 +12,24 @@ This is the kind of feedback we use to change a program. In [Jiayi Weng’s Heur
 | 758 lines on two CPU cores vs. WildPose, a 1.045B-parameter model | 3,679 bytes of retargeting code, with the same SONIC controller |
 
 Select a preview to open the English video. [Viewing notes](demos/README.md) explain each scene and the aggregate results.
+
+## The skill and our two extensions
+
+Our [Heuristic Learning skill](skills/heuristic-learning/SKILL.md) builds on Jiayi Weng’s [revised ImageNet exploration policy](https://trinkle23897.github.io/beating-neural-nets/prompts/imagenet/6.3/revised/explore-policy/SKILL.md) from [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/). His policy already tests how two edits interact and prunes rules after a gain. We kept its five experiment prompts and added two for systems with multiple components.
+
+**1. Joint optimization across modules.** Use the final outcome to revise both the programs and the information they exchange. No gradients need to pass between them. On [G1](pivot/), we kept the neural controller fixed and used its tracking errors to revise the retargeter. On [Baxter](planning/), we could change both path search and timing. Testing all four combinations showed that changing both yielded [105 more on-time completions](evidence/planning.csv) than the best single change.
+
+**2. Replace complex modules one decision at a time.** Keep the inputs fixed, give one decision to a simple rule and replay the cases where the rule and the original module disagree. In [GapReturn](tracking/), we kept the detector and replaced the network that assigns identities. On SportsMOT, HOTA barely changed while IDF1 fell by 3.234 points. Replaying the identity switches tells us which decisions still need work.
+
+[Read the skill in English](skills/heuristic-learning/SKILL.en.md) or install it by pasting this line into [Codex](https://github.com/openai/skills#installing-a-skill).
+
+```text
+$skill-installer install https://github.com/giogio444/heuristic-learning/tree/main/skills/heuristic-learning
+```
+
+After installation, restart Codex and try it on a specific failure.
+
+> $heuristic-learning The reference pose is closer to the demonstration, but the robot tracks it less accurately. What is the smallest replay experiment that would tell us which rule to change?
 
 ## Four experiments
 
@@ -54,8 +72,6 @@ python evaluation/test_metrics.py
 
 `python tools/measure.py` rebuilds ten compact implementations in memory on CPython 3.12 and checks byte equality. Three [adaptations](adapt/) are supplied directly. The [evaluation scripts](evaluation/) work with prepared inputs. Full reruns also require the datasets and external components listed in each task guide.
 
-## Attribution
-
-The exploration procedure builds on Jiayi Weng’s [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/) and [revised exploration policy](https://trinkle23897.github.io/beating-neural-nets/prompts/imagenet/6.3/revised/explore-policy/SKILL.md). The two additions studied here are joint optimization across modules and incremental replacement of complex components.
+## License and credits
 
 Original code is available under the [MIT License](LICENSE). [Third-party credits](docs/credits.md) cover data, models, dependencies and video material. No pretrained weights or raw datasets are included.

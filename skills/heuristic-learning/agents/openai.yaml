@@ -1,0 +1,4 @@
+interface:
+  display_name: "启发式学习"
+  short_description: "从相似的成功和失败中找到决策差异，用小实验改写算法"
+  default_prompt: "用 $heuristic-learning 找一个反复出现的失败，设计能区分两种解法的最小实验。"
