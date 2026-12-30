@@ -1,0 +1,40 @@
+{
+  "Pivot": {
+    "sha256": "ae6ae23ac998f4fd68a42e0555294535d08f078e956eaec225ccf398e425033a",
+    "size": 7423832,
+    "frames": 714,
+    "preview_frames": [
+      0,
+      139,
+      202,
+      341,
+      495,
+      685
+    ],
+    "fps": 30,
+    "seconds": 23.8,
+    "width": 1920,
+    "height": 1080
+  },
+  "Camera": {
+    "sha256": "3b8ba26fe604517ead050549615ee8502afd6ea82c56bef27c0a0d8172afd682",
+    "size": 14368581,
+    "frames": 1056,
+    "preview_frames": [
+      0,
+      91,
+      206,
+      400,
+      506,
+      548,
+      626,
+      699,
+      874,
+      975
+    ],
+    "fps": 30,
+    "seconds": 35.2,
+    "width": 1920,
+    "height": 1080
+  }
+}

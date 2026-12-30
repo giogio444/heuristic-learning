@@ -1,0 +1,10 @@
+benchmark,sequences,mode,method,baseline,ours_hota,base_hota,ours_assa,base_assa,ours_idf1,base_idf1
+SportsMOT-val-in-domain,45,boxes_online,GapReturn,TDLP-bbox,77.992,77.859,68.942,69.255,79.780,83.014
+DanceTrack-recheck,9,boxes_online,GapReturn,TDLP-bbox,67.987,71.857,,,,
+SportsMOT-transfer,30,boxes_online,GapReturn,TDLP-bbox,81.178,77.128,,,,
+DanceTrack-recheck,9,boxes_offline,Bidirectional,SparseTrack,67.142,67.233,,,,
+SportsMOT-transfer,30,boxes_offline,Bidirectional,SparseTrack,81.121,68.140,,,,
+DanceTrack-recheck,9,appearance_online,Centerline,ARC-SORT,70.033,67.069,,,,
+SportsMOT-transfer,30,appearance_online,Centerline,ARC-SORT,84.370,83.845,,,,
+DanceTrack-recheck,9,appearance_offline,Bidirectional-appearance,ARC-SORT,72.178,67.371,,,,
+SportsMOT-transfer,30,appearance_offline,Bidirectional-appearance,ARC-SORT,92.887,91.029,,,,

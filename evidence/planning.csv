@@ -1,0 +1,9 @@
+robot,search,timing,plan_pass,timeout,full_pass,plan_mean_ms,full_mean_ms
+Baxter,VAMP,TOPPRA,432,131,261,121.10,251.95
+Baxter,VAMP,Direct,542,19,300,73.90,200.84
+Baxter,Ours,TOPPRA,550,15,306,84.21,202.02
+Baxter,Ours,Direct,563,0,411,42.67,157.13
+Dual Panda,VAMP,TOPPRA,576,0,504,53.54,110.07
+Dual Panda,VAMP,Direct,576,0,533,33.44,88.79
+Dual Panda,Ours,TOPPRA,576,0,570,37.79,90.61
+Dual Panda,Ours,Direct,576,0,576,18.92,72.12

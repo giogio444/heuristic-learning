@@ -1,0 +1,7 @@
+robot,controller,split,method,n,completed,retarget_mm,track_mm,imitation_mm,penetration_percent
+G1,SONIC,new,Pivot Lite,52,51,65.21,34.80,79.99,0.000
+G1,SONIC,new,EMR,52,51,69.12,38.62,89.42,0.288
+G1,SONIC,seen,Pivot Lite,945,933,64.19,35.77,80.48,0.169
+G1,SONIC,seen,EMR,945,935,70.22,40.74,92.69,0.045
+H2,TRACE,transfer,Pivot Lite,197,146,80.94,71.54,116.89,0.336
+H2,TRACE,transfer,EMR,197,150,94.25,79.67,131.58,0.472
