@@ -1,8 +1,8 @@
-# [启发式学习的应用与扩展](docs/Heuristic-Learning-EN.pdf)
+# [启发式学习的应用与扩展](https://arxiv.org/abs/2612.48653)
 
 **Jiachen Zeng · Xiaoxiao Long** &nbsp; · &nbsp; 南京大学
 
-**[📄 阅读论文（英文 PDF）](docs/Heuristic-Learning-EN.pdf)** &nbsp; · &nbsp; [启发式学习 Skill](skills/heuristic-learning/SKILL.md) · [极简源码](compact/) · [评测说明](docs/evaluation.md) · [演示视频](demos/README.zh-CN.md) · [English](README.md)
+**[arXiv:2612.48653](https://arxiv.org/abs/2612.48653)** · **[论文 PDF](https://arxiv.org/pdf/2612.48653)** · [BibTeX](#引用) &nbsp; · &nbsp; [启发式学习 Skill](skills/heuristic-learning/SKILL.md) · [极简源码](compact/) · [评测说明](docs/evaluation.md) · [演示视频](demos/README.zh-CN.md) · [English](README.md)
 
 一小段程序能否媲美神经网络，或让机器人更容易跟上人的动作？我们在四项任务中验证了[翁家翌提出的启发式学习](https://trinkle23897.github.io/learning-beyond-gradients/)，并将它扩展到跨模块联合优化和复杂模块的逐步替换。
 
@@ -111,6 +111,20 @@ python evaluation/test_metrics.py
 | 跟踪 | [四种关联策略](tracking/) | [纯框在线](compact/gap_return.py) · [纯框离线](compact/box_offline.py) · [外观在线](compact/centerline.py) · [外观离线](compact/appearance_offline.py) | [导出和计分](tracking/README.md) · 同组共用检测和允许的外观特征，分别报告 HOTA、AssA 与 IDF1。 |
 
 `python tools/measure.py` 在 CPython 3.12 中重建 10 份极简源码并逐字节核对。[另 3 份跨本体实现](adapt/)直接保留了实测文件。[评测脚本](evaluation/)读取预处理后的输入。完整复跑需要自行准备对应数据、控制器、模型和场景，具体依赖见各任务页面。
+
+## 引用
+
+```bibtex
+@misc{zeng2026applicationsextensionsheuristiclearning,
+  title         = {Applications and Extensions of Heuristic Learning: Joint Optimization and Incremental Module Replacement in Robotics and Computer Vision},
+  author        = {Jiachen Zeng and Xiaoxiao Long},
+  year          = {2026},
+  eprint        = {2612.48653},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.48653}
+}
+```
 
 ## 来源与许可
 

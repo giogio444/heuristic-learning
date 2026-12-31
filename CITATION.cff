@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the accompanying arXiv paper."
+title: "Applications and Extensions of Heuristic Learning"
+type: software
+authors:
+  - family-names: Zeng
+    given-names: Jiachen
+  - family-names: Long
+    given-names: Xiaoxiao
+repository-code: "https://github.com/giogio444/heuristic-learning"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Applications and Extensions of Heuristic Learning: Joint Optimization and Incremental Module Replacement in Robotics and Computer Vision"
+  authors:
+    - family-names: Zeng
+      given-names: Jiachen
+    - family-names: Long
+      given-names: Xiaoxiao
+  journal: "arXiv preprint arXiv:2612.48653"
+  year: 2026
+  doi: "10.48550/arXiv.2612.48653"
+  url: "https://arxiv.org/abs/2612.48653"

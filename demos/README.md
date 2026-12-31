@@ -1,6 +1,6 @@
 # Just Heuristic Learning
 
-**English** · [简体中文](README.zh-CN.md)　/　[Project overview](../README.md) · [Paper (PDF)](../docs/Heuristic-Learning-EN.pdf) · [Credits](../docs/credits.md)
+**English** · [简体中文](README.zh-CN.md)　/　[Project overview](../README.md) · [arXiv:2612.48653](https://arxiv.org/abs/2612.48653) · [PDF](https://arxiv.org/pdf/2612.48653) · [Credits](../docs/credits.md)
 
 Four silent demos with English captions. Play them here or download the 1080p, 30 fps MP4 files.
 

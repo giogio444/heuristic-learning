@@ -1,8 +1,8 @@
-# [Applications and Extensions of Heuristic Learning](docs/Heuristic-Learning-EN.pdf)
+# [Applications and Extensions of Heuristic Learning](https://arxiv.org/abs/2612.48653)
 
 **Jiachen Zeng · Xiaoxiao Long** &nbsp; · &nbsp; Nanjing University
 
-**[📄 Read the paper (PDF)](docs/Heuristic-Learning-EN.pdf)** &nbsp; · &nbsp; [Skill](skills/heuristic-learning/SKILL.en.md) · [Compact code](compact/) · [Evaluation](docs/evaluation.md) · [Demos](demos/README.md) · [简体中文](README.zh-CN.md)
+**[arXiv:2612.48653](https://arxiv.org/abs/2612.48653)** · **[PDF](https://arxiv.org/pdf/2612.48653)** · [BibTeX](#citation) &nbsp; · &nbsp; [Skill](skills/heuristic-learning/SKILL.en.md) · [Compact code](compact/) · [Evaluation](docs/evaluation.md) · [Demos](demos/README.md) · [简体中文](README.zh-CN.md)
 
 Can a small program match a learned model or make a robot easier to control? We extend [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/) to optimize programs together and replace complex modules one decision at a time.
 
@@ -111,6 +111,20 @@ python evaluation/test_metrics.py
 | Tracking | [Four association policies](tracking/) | [Online](compact/gap_return.py) · [Offline](compact/box_offline.py) · [Online + appearance](compact/centerline.py) · [Offline + appearance](compact/appearance_offline.py) | [MOT export](tracking/README.md) |
 
 `python tools/measure.py` rebuilds ten compact implementations in memory on CPython 3.12 and checks byte equality. Three [adaptations](adapt/) are supplied directly. The [evaluation scripts](evaluation/) work with prepared inputs. Full reruns also require the datasets and external components listed in each task guide.
+
+## Citation
+
+```bibtex
+@misc{zeng2026applicationsextensionsheuristiclearning,
+  title         = {Applications and Extensions of Heuristic Learning: Joint Optimization and Incremental Module Replacement in Robotics and Computer Vision},
+  author        = {Jiachen Zeng and Xiaoxiao Long},
+  year          = {2026},
+  eprint        = {2612.48653},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.48653}
+}
+```
 
 ## License and credits
 

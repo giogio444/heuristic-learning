@@ -1,6 +1,6 @@
 # Just Heuristic Learning
 
-[English](README.md) · **简体中文**　/　[项目主页](../README.zh-CN.md) · [论文（英文 PDF）](../docs/Heuristic-Learning-EN.pdf) · [素材来源](../docs/credits.md)
+[English](README.md) · **简体中文**　/　[项目主页](../README.zh-CN.md) · [arXiv:2612.48653](https://arxiv.org/abs/2612.48653) · [论文 PDF](https://arxiv.org/pdf/2612.48653) · [素材来源](../docs/credits.md)
 
 四支演示均为中文标注的静音版，可直接播放或下载 1080p、30 帧的 MP4。
 
