@@ -7,7 +7,16 @@ Returns [zero-based frame,x1,y1,x2,y2,id]. Requires centerline.py, NumPy, SciPy.
 from itertools import combinations
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+from scipy.sparse import csr_matrix
 from centerline import Centerline
+
+
+def _sum_features(vectors, order, start):
+    # Each row lists one group's detections in their original summation order.
+    # Multiply in channel blocks so we never reorder the full feature matrix.
+    groups = csr_matrix((np.ones(len(order)), order, np.r_[start, len(order)]),
+                        shape=(len(start), len(vectors)))
+    return np.hstack([groups @ vectors[:, col:col+128] for col in range(0, vectors.shape[1], 128)])
 
 
 def _scatter_features(features):

@@ -79,6 +79,10 @@ class Centerline:
     a=np.vstack((a,np.column_stack((boxes[c,:4],e))))
   return a
 from itertools import combinations
+from scipy.sparse import csr_matrix
+def _sum_features(vectors,order,start):
+ a=csr_matrix((np.ones(len(order)),order,np.r_[start,len(order)]),shape=(len(start),len(vectors)))
+ return np.hstack([a@vectors[:,b:b+128]for b in range(0,vectors.shape[1],128)])
 def _scatter_features(features):
  a=features.var(0)
  if not a.any():
@@ -204,9 +208,8 @@ def _propose(boxes,features,offsets,order):
 def _coherence(ids,vectors):
  a=np.argsort(ids,kind='stable')
  c=np.r_[0,1+np.flatnonzero(np.diff(ids[a]))]
- b=np.add.reduceat(vectors[a],c,axis=0,dtype=float)
+ b=_sum_features(vectors,a,c)
  return(b*b).sum()
-from scipy.sparse import csr_matrix
 def _votes(time,ids,vectors,frames):
  t=np.ones(frames,bool)
  m=[]
@@ -223,7 +226,7 @@ def _votes(time,ids,vectors,frames):
  if not y.any():
   return
  q=d[f+u//2][y]
- c=np.add.reduceat(vectors[d],f,axis=0,dtype=float)[y]
+ c=_sum_features(vectors,d,f)[y]
  c/=np.maximum(1e-09,np.linalg.norm(c,axis=1,keepdims=True))
  a=e[q]
  n=len(q)

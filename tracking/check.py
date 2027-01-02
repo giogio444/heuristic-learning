@@ -48,9 +48,34 @@ def check_projection():
             np.testing.assert_array_equal(current._project(z), paper._project(z))
 
 
+def check_appearance():
+    from runpy import run_path
+    root = Path(__file__).resolve().parents[1]
+    paper = run_path(str(root / "evidence/release/compact/appearance_offline.py"))
+    current = run_path(str(root / "compact/appearance_offline.py"))
+    rng = np.random.default_rng(728)
+    # Keep the order within each group, even for partial channel blocks.
+    time, ids = np.indices((63, 4)).reshape(2, -1)
+    order = rng.permutation(len(ids))
+    first = np.array([0, 1, 17, 82, 155, 251])
+    for width in (1, 127, 128, 129, 512, 513):
+        features = rng.standard_normal((len(ids), width), dtype=np.float32)
+        expected = np.add.reduceat(features[order], first, axis=0, dtype=float)
+        np.testing.assert_array_equal(current["_sum_features"](features, order, first), expected)
+    vectors = features[:4][ids]
+    args = (time, ids, vectors, 63)
+    original = paper["_votes"](*args)
+    updated = current["_votes"](*args)
+    assert original is not None and updated is not None
+    for a, b in zip(original, updated, strict=True):
+        np.testing.assert_array_equal(a, b)
+
+
 def check(mode):
     if mode == "box_online":
         check_projection()
+    elif mode == "appearance_offline":
+        check_appearance()
     boxes = [np.array([[10 + t, 20., 40 + t, 90., .99]]) for t in range(18)]
     boxes[7] = np.empty((0, 5))
     features = [np.eye(1, 8, dtype="f")[:len(b)] for b in boxes]

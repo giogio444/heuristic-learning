@@ -7,7 +7,7 @@ weave.py, NumPy and SciPy. The whole clip must be available before calling track
 """
 import numpy as np
 from centerline import Centerline
-from weave import _exchange, _join, _scatter_features
+from weave import _exchange, _join, _scatter_features, _sum_features
 
 
 def _propose(boxes, features, offsets, order):
@@ -50,7 +50,7 @@ def _coherence(ids, vectors):
     # Sum pairwise cosine similarities in each identity without forming a pair matrix.
     order = np.argsort(ids, kind="stable")
     first = np.r_[0, 1 + np.flatnonzero(np.diff(ids[order]))]
-    sums = np.add.reduceat(vectors[order], first, axis=0, dtype=float)
+    sums = _sum_features(vectors, order, first)
     return (sums*sums).sum()
 
 

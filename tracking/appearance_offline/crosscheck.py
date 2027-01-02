@@ -7,7 +7,7 @@ Coordinates, timestamps and row order remain unchanged. Requires weave.py.
 from itertools import combinations
 import numpy as np
 from scipy.sparse import csr_matrix
-from weave import _scatter_features
+from weave import _scatter_features, _sum_features
 
 
 def _votes(time, ids, vectors, frames):
@@ -27,7 +27,7 @@ def _votes(time, ids, vectors, frames):
     if not use.any():
         return
     row = order[start+size//2][use]
-    pooled = np.add.reduceat(vectors[order], start, axis=0, dtype=float)[use]
+    pooled = _sum_features(vectors, order, start)[use]
     pooled /= np.maximum(1e-9, np.linalg.norm(pooled, axis=1, keepdims=True))
 
     # A match must be the best choice in both directions, with a positive margin.

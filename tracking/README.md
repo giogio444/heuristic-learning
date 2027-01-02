@@ -17,6 +17,8 @@ Create one online instance per clip and call it once per frame, including empty 
 
 The current [121-line GapReturn](../compact/gap_return.py) uses the one-step prediction directly when all active tracks were present in the previous frame. If any track has a gap, the original segment projection handles the whole frame.
 
+The current [offline appearance tracker](../compact/appearance_offline.py) sums descriptors in blocks of 128 channels. Each row of a sparse matrix lists the detections in one group. This avoids a full sorted copy of the features in both direction selection and cross-window voting. The [paper implementation](../evidence/release/compact/appearance_offline.py) remains available.
+
 ## Export predictions
 
 Use Python 3.12 with the root requirements. `python tracking/check.py` exercises each mode on two generated sequences with missed detections and compares readable and compact outputs element by element.
