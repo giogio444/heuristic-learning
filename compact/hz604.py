@@ -453,38 +453,42 @@ def stitch(maps,p):
  T=maps[-1][0]+len(maps[-1][1])
  R,C,w=(np.zeros((T,3,3)),np.zeros((T,3)),np.zeros(T))
  D=np.full((len(maps[0][1]),p.shape[1]),np.nan)
- j,l=([],0)
- for i,r,c,n,X in maps:
-  if i>l:
-   h=i-l
-   D[:-h]=D[h:]
-   D[-h:]=np.nan
-  l=i
-  m=((X-c[:,None])@r)[...,2]
-  d=np.where(np.isfinite(p[i:i+len(r)][:,n,0])&(m>0),m,np.nan)
-  g=slice(i,i+len(r))
-  b=w[g]>0
+ k,n=([],0)
+ for i,r,c,m,X in maps:
+  if i>n:
+   j=i-n
+   D[:-j]=D[j:]
+   D[-j:]=np.nan
+  n=i
+  o=((X-c[:,None])@r)[...,2]
+  f=slice(i,i+len(r))
+  if hasattr(p,'subset')and p.shape[1]>8*len(m):
+   h=np.isfinite(p.subset(rows=f,cols=m)[:][...,0])
+  else:
+   h=np.isfinite(p[f][:,m,0])
+  d=np.where(h&(o>0),o,np.nan)
+  b=w[f]>0
   if b.any():
-   o=polar(R[g][b])
-   Q=polar((o@r[b].transpose(0,2,1)).sum(0))
+   q=polar(R[f][b])
+   Q=polar((q@r[b].transpose(0,2,1)).sum(0))
    r,c=(Q@r,c@Q.T)
-   a=C[g][b]/w[g][b,None]
+   a=C[f][b]/w[f][b,None]
    x,y=(c[b]-c[b].mean(0),a-a.mean(0))
    e=norm(y).sum()/max(1e-09,norm(x).sum())
-   k=D[:,n][b]/d[b]
-   if np.isfinite(k).sum()>20:
-    e=np.nanmedian(k)
+   l=D[:,m][b]/d[b]
+   if np.isfinite(l).sum()>20:
+    e=np.nanmedian(l)
    c=(c-c[b].mean(0))*e+a.mean(0)
   else:
    e=1/np.nanmedian(d)
    c=c*e
-  j.append(e)
-  f=np.hanning(len(r)+2)[1:-1]
-  R[g]+=f[:,None,None]*r
-  C[g]+=f[:,None]*c
-  w[g]+=f
-  D[:,n]=np.where(np.isfinite(d),d*e,D[:,n])
- return(polar(R),C/w[:,None],j)
+  k.append(e)
+  g=np.hanning(len(r)+2)[1:-1]
+  R[f]+=g[:,None,None]*r
+  C[f]+=g[:,None]*c
+  w[f]+=g
+  D[:,m]=np.where(np.isfinite(d),d*e,D[:,m])
+ return(polar(R),C/w[:,None],k)
 from dataclasses import dataclass
 from scipy.spatial.transform import Rotation,Slerp
 @dataclass

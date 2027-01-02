@@ -24,8 +24,13 @@ def stitch(maps, p):
             D[-shift:] = np.nan
         prev = i
         depth = ((X - c[:, None]) @ r)[..., 2]
-        d = np.where(np.isfinite(p[i:i+len(r)][:,ids,0]) & (depth > 0), depth, np.nan)
         seg = slice(i, i + len(r))
+        # On long clips, select the local tracks before expanding sparse pixels.
+        if hasattr(p, "subset") and p.shape[1] > 8 * len(ids):
+            visible = np.isfinite(p.subset(rows=seg, cols=ids)[:][..., 0])
+        else:
+            visible = np.isfinite(p[seg][:, ids, 0])
+        d = np.where(visible & (depth > 0), depth, np.nan)
         seen = w[seg] > 0
         if seen.any():
             old = polar(R[seg][seen])

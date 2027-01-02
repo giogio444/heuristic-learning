@@ -55,7 +55,7 @@ https://github.com/user-attachments/assets/f6695bb4-5404-4493-b091-3d66de38598b
 
 | 任务 | 对比基线 | 我们的程序 | 核心指标 · 基线 → 我们 | 加速比 |
 |---|---|---|---|---|
-| [相机运动恢复](camera/)<br>17 段室内视频 | WildPose · 10.45 亿参数<br>A10 + 4 核 CPU | [758 行](compact/hz604.py)<br>双核 CPU | 平均轨迹误差 **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>推理 |
+| [相机运动恢复](camera/)<br>17 段室内视频 | WildPose · 10.45 亿参数<br>A10 + 4 核 CPU | [论文中 758 行](compact/hz604.py)<br>双核 CPU | 平均轨迹误差 **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>推理 |
 | [动作重定向](pivot/)<br>G1 · 52 段新动作 | EMR<br>3,627 行 | [Pivot Lite](compact/pivot_lite.py)<br>105 行 | 跟踪误差 **−9.9%**<br>38.62 → 34.80 mm | **3.01×**<br>重定向 |
 | [双臂规划](planning/#geometry-and-transfer)<br>Baxter · 1,470 条 | pRRTC · 1,582 行<br>A10 GPU | [388 行](compact/baxter.cpp)<br>单核 CPU | 通过复核 **+78 条**<br>1,390 → 1,468 | **28.93×**<br>逐题完整调用 |
 | [多目标跟踪](tracking/)<br>SportsMOT · 45 段 | TDLP-bbox · 2,077 万参数<br>A10 GPU | [GapReturn](compact/gap_return.py)<br>119 行 · CPU 单线程 | HOTA **+0.133**<br>77.859 → 77.992<br>IDF1 −3.234 | **约 149×**<br>身份关联 |

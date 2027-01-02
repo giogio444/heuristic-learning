@@ -4,7 +4,7 @@
 
 Moving subjects can dominate a feature match. If two windows reconstruct the same static room, their relative orientation should stay nearly constant over the overlap. [The repair step](hz604/reconstruct.py#L137) checks the two ends. A large change in relative rotation, together with parallax and track support, can trigger relocalization against the neighboring map. Reprojection and support tests decide whether to keep the change.
 
-The solver matches RootSIFT features, triangulates local landmarks, optimizes poses and structure with bundle adjustment, and recovers intermediate frames using bidirectional sparse optical flow. It also estimates rolling-shutter readout. The 758 effective lines in [hz604.py](../compact/hz604.py) implement the same core as [the readable solver](hz604/sparse.py). No network weights are required.
+The solver matches RootSIFT features, triangulates local landmarks, optimizes poses and structure with bundle adjustment, and recovers intermediate frames using bidirectional sparse optical flow. It also estimates rolling-shutter readout. The published camera solver had 758 effective lines. The current 762 effective lines in [hz604.py](../compact/hz604.py) implement the same core as [the readable solver](hz604/sparse.py). No network weights are required.
 
 ## Run
 
