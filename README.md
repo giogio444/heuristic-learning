@@ -64,6 +64,8 @@ Speedups cover the named stage. With the detector fixed, association time fell f
 
 Both robot studies ran in simulation. The camera re-evaluation includes one video used for diagnosis. [Evaluation details](docs/evaluation.md) · [Full results and Skill (PDF)](docs/Heuristic-Learning-EN.pdf)
 
+**[Tracking update](tracking/#tracking-update).** Compared with the paper version, the 121-line GapReturn cut online association time by **5.6–7.9%** and mean per-frame peak allocation by **4.1–5.3%** across the three splits (84 clips). On the 39 clips with appearance features, offline association took **7.5–13.0%** less time and reduced peak memory allocation per clip by **30.1–30.5%**. All **916,645** output rows matched the paper programs exactly.
+
 ## The skill and our two extensions
 
 Our [Heuristic Learning skill](skills/heuristic-learning/SKILL.md) builds on Jiayi Weng’s [revised ImageNet exploration policy](https://trinkle23897.github.io/beating-neural-nets/prompts/imagenet/6.3/revised/explore-policy/SKILL.md) from [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/). His policy already tests how two edits interact and prunes rules after a gain. We kept its five experiment prompts and added two for systems with multiple components.

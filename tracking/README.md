@@ -41,6 +41,24 @@ python evaluation/tracking.py box_online detections.npz sequence.txt
 
 Use the real sequence name in place of `sequence`. The exporter writes ten-column MOTChallenge text with one-based frames and top-left coordinates, track ID, width and height. Supply it to [TrackEval](https://github.com/JonathonLuiten/TrackEval) with the matching ground-truth split, sequence map and preprocessing. Select HOTA and Identity metrics. Use the combined sequence result for HOTA, AssA and IDF1. In an online evaluation, only the current row group is passed to the tracker. Reported runtimes cover association only.
 
+## Tracking update
+
+The [original programs](../evidence/release/compact/) and current versions produced the same boxes and identities in every frame. GapReturn matched all 605,823 rows on 84 clips. Offline appearance tracking matched all 310,822 rows on the 39 clips with OSNet features. TrackEval reproduced the paper's HOTA, AssA and IDF1. We also reran the two unchanged methods on the same 39 clips as controls.
+
+| Method | Split | Clips | HOTA (both) | Time saved, runs 1 / 2 | Peak allocation saved, runs 1 / 2 |
+|---|---|---:|---:|---:|---:|
+| GapReturn | SportsMOT val | 45 | 77.992 | 6.2% / 5.6% | 4.3% / 4.3% |
+| GapReturn | DanceTrack | 9 | 67.987 | 7.9% / 7.5% | 4.1% / 4.1% |
+| GapReturn | SportsMOT transfer | 30 | 81.178 | 6.5% / 7.1% | 5.3% / 5.3% |
+| Offline appearance | DanceTrack | 9 | 72.178 | 7.5% / 12.1% | 30.1% / 30.1% |
+| Offline appearance | SportsMOT transfer | 30 | 92.887 | 9.5% / 13.0% | 30.5% / 30.5% |
+
+**Timing.** Each entry compares two versions of the same tracker on identical cached inputs. Each clip ran on one Xeon Gold 6462C CPU thread. After warm-up we alternated the two versions for six pairs per clip, summed the per-clip median wall times and divided by the frame count. Run 2 changed the CPU cores, shuffled the clips and reversed the starting order. The timings exclude detection and feature extraction. We did not rerun the neural baselines.
+
+**Memory.** We measured allocations separately with `tracemalloc` after loading inputs. For online tracking we took the peak additional allocation per frame and averaged first over frames, then over clips. For offline tracking we averaged the peak allocation per clip. Online mean peak process memory (RSS) changed by less than 0.1%. Offline mean peak RSS fell by **17.4–20.4%**. [Measurements](../evidence/tracking-update.csv) include both passes, per-frame timings and 95% paired bootstrap intervals for time savings (10,000 resamples by source video). All six paired rounds in each run showed a time saving on each split.
+
+These optimizations grew out of [#1](https://github.com/giogio444/heuristic-learning/pull/1) and [#7](https://github.com/giogio444/heuristic-learning/pull/7) by [DushsK](https://github.com/DushsK). The tables below report the original paper results.
+
 ## Two comparisons
 
 **In-domain SportsMOT.** Use all 45 validation clips and the same YOLOX-X detection stream. TDLP-bbox uses its SportsMOT weights. No appearance features or future frames are supplied.

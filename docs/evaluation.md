@@ -4,7 +4,7 @@
 
 The [paper revision](https://github.com/giogio444/heuristic-learning/tree/07aae51ff077b46a40a29dc4dcc8f468eb47a2a8) pairs the original evaluators with the exact solvers used for the tables. For current code, `tools/measure.py` checks the compact implementations against their readable sources. For the paper, `evidence/check.py` verifies the files listed in [the measured manifest](../evidence/measured.json).
 
-复现论文中的整套评测请使用 [论文版本](https://github.com/giogio444/heuristic-learning/tree/07aae51ff077b46a40a29dc4dcc8f468eb47a2a8)。当前分支的相机与 G1 求解器已优化，原始实测程序保留在 [归档目录](../evidence/release/compact/)。
+复现论文中的整套评测请使用 [论文版本](https://github.com/giogio444/heuristic-learning/tree/07aae51ff077b46a40a29dc4dcc8f468eb47a2a8)。当前分支的相机、G1 和多目标跟踪算法已优化，原始实测程序保留在 [归档目录](../evidence/release/compact/)。
 
 ## Three levels of verification
 
@@ -42,6 +42,6 @@ Without ground truth, [inspect prediction support and motion](../evaluation/came
 
 - [G1/H2](../evidence/retargeting.csv) · [paired pelvis ablation](../evidence/pelvis-30.json) · [jump](../evidence/jump.json). In the JSON, `off` means no pelvis share and `lite` means 0.75. `local`, `track` and `human` are the three errors in millimeters.
 - [Planning](../evidence/planning.csv). Eight aggregate rows, 576 requests each. Rows with the same robot use the same requests.
-- [Tracking](../evidence/tracking.csv). One in-domain result and four information settings on each of two transfer subsets. Deltas from printed values may differ by the last decimal from unrounded estimates.
+- [Tracking](../evidence/tracking.csv) · [paired tracking update](../evidence/tracking-update.csv). One in-domain result and four information settings on each of two transfer subsets. Deltas from printed values may differ by the last decimal from unrounded estimates.
 - [Camera](../evidence/camera-17.csv) · [per-sequence CPU and WildPose measurements](../evidence/race.csv) · [aligned balloon2 centers](../evidence/balloon-trajectory.csv).
 - [Measured code manifest](../evidence/measured.json) · [video manifest](../evidence/video-check.json). The code manifest covers the solvers used for the measurements. Evaluation adapters and smoke tests are distributed separately from those measured programs.

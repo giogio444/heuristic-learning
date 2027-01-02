@@ -64,6 +64,8 @@ https://github.com/user-attachments/assets/f6695bb4-5404-4493-b091-3d66de38598b
 
 两项机器人实验均在仿真中完成。相机评测包含一段开发时用过的视频。[评测说明](docs/evaluation.md) · [完整结果与 Skill（论文 PDF）](docs/Heuristic-Learning-EN.pdf)
 
+**[跟踪算法更新](tracking/#tracking-update)**　与论文版本相比，121 行的 GapReturn 在三组共 84 段视频上的在线关联耗时下降 **5.6–7.9%**，每帧临时分配峰值平均下降 **4.1–5.3%**。在提供外观特征的 39 段视频上，离线关联耗时下降 **7.5–13.0%**，临时内存分配峰值下降 **30.1–30.5%**。两项改进共输出 **916,645** 行结果，全部与论文程序逐行一致。
+
 ## 启发式学习 Skill 的两点拓展
 
 我们的 [Skill](skills/heuristic-learning/SKILL.md) 以翁家翌在 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/) 中公开的 [ImageNet 修订版探索策略](https://trinkle23897.github.io/beating-neural-nets/prompts/imagenet/6.3/revised/explore-policy/SKILL.md) 为基础。翁家翌已提出交叉检验两项改动的相互影响，并在成绩提高后尝试删减旧规则。我们保留了原有的五种实验建议，针对多模块系统补充了两种。
