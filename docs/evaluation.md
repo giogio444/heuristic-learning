@@ -23,6 +23,10 @@
 | [Planning · 规划](../planning/README.md) | `COMPACT=1 bash planning/build.sh` then `python planning/check.py` | `python evaluation/planning.py requests.csv` |
 | [Tracking · 跟踪](../tracking/README.md) | `python tracking/check.py` | `python evaluation/tracking.py box_online detections.npz sequence.txt` then TrackEval |
 
+Without ground truth, [inspect prediction support and motion](../evaluation/camera_quality.md) with `python evaluation/camera_quality.py pred.npz --summary-only`. This does not measure accuracy.
+
+没有真值时，可用[相机轨迹诊断](../evaluation/camera_quality.md)检查支持点数量与运动突变，不能据此判断精度。
+
 ## Metrics and splits · 统计口径
 
 - **相机。** 列表为 Bonn 5 段、TUM 2 段、Wild-SLAM MoCap 10 段。共 14,568 帧，每段单独做一次 Sim(3) 对齐。每段取三维相机中心误差的均方根，再对视频等权平均。推理计入读图、加载权重和求解。另列进程启动开销。`table_tracking2` 曾用于诊断，Bonn 上 WildPose 按其配置额外裁边。
