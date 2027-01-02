@@ -32,7 +32,31 @@ def run(mode, compact, boxes, features):
     return np.vstack(outputs)
 
 
+def check_projection(mode):
+    # Compare both paths with the dense projection, including the size and
+    # gap-count boundaries. No detection may change a fresh endpoint.
+    sys.path.insert(0, str(Path(__file__).resolve().parent / mode))
+    from adaptive_segment import AdaptiveSegment
+    tracker = AdaptiveSegment()
+    rng = np.random.default_rng(1729)
+    tracker.line = rng.normal(size=(32, 3))
+    tracker.speed = rng.normal(size=(32, 3))
+    tracker.speed[::7] = 0
+    for n in (0, 31, 32, 49):
+        z = rng.normal(size=(n, 3))
+        for missing in (0, 1, 15, 16, 32):
+            tracker.age = np.zeros(32, dtype=int)
+            tracker.age[rng.permutation(32)[:missing]] = rng.integers(1, 31, missing)
+            start = tracker.line[:, None]
+            step = tracker.speed[:, None] * np.minimum(8, tracker.age + 1)[:, None, None]
+            fraction = ((z - start) * step).sum(2) / np.maximum(1, (step * step).sum(2))
+            fraction = np.where(tracker.age[:, None] == 0, 1, np.clip(fraction, 0, 1))
+            np.testing.assert_array_equal(tracker._project(z), start + fraction[:, :, None] * step)
+
+
 def check(mode):
+    if mode in ("box_online", "box_offline"):
+        check_projection(mode)
     boxes = [np.array([[10 + t, 20., 40 + t, 90., .99]]) for t in range(18)]
     boxes[7] = np.empty((0, 5))
     features = [np.eye(1, 8, dtype="f")[:len(b)] for b in boxes]

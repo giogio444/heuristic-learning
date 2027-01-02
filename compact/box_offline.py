@@ -8,10 +8,20 @@ class AdaptiveSegment:
   self.ids=self.age=self.hits=np.empty(0,int)
  def _project(self,z):
   c=self.line[:,None]
-  b=self.speed[:,None]*np.minimum(8,self.age+1)[:,None,None]
-  a=((z-c)*b).sum(2)/np.maximum(1,(b*b).sum(2))
-  a=np.where(self.age[:,None]==0,1,np.clip(a,0,1))
-  return c+a[:,:,None]*b
+  e=self.speed[:,None]*np.minimum(8,self.age+1)[:,None,None]
+  if len(c)*len(z)>=1024:
+   f=self.age!=0
+   if not f.any():
+    return np.broadcast_to(c+e,(len(c),len(z),3))
+   if np.count_nonzero(f)*2<len(c):
+    g=np.broadcast_to(c+e,(len(c),len(z),3)).copy()
+    a,b=(c[f],e[f])
+    t=((z-a)*b).sum(2)/np.maximum(1,(b*b).sum(2))
+    g[f]=a+np.clip(t,0,1)[:,:,None]*b
+    return g
+  d=((z-c)*e).sum(2)/np.maximum(1,(e*e).sum(2))
+  d=np.where(self.age[:,None]==0,1,np.clip(d,0,1))
+  return c+d[:,:,None]*e
  def _match(self,z,score):
   e=self._project(z)
   h=np.maximum(1,self.line[:,2]-self.line[:,1])[:,None]

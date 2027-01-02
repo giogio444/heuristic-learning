@@ -58,7 +58,7 @@ Can 119 lines follow a dancer through a crossing?
 | [Camera motion](camera/)<br>17 indoor videos | WildPose · 1.045B params<br>A10 + 4 CPU cores | [758 lines](compact/hz604.py)<br>2 CPU cores | Mean ATE **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>Inference |
 | [Retargeting](pivot/)<br>G1 · 52 new clips | EMR<br>3,627 lines | [Pivot Lite](compact/pivot_lite.py)<br>105 lines | Tracking error **−9.9%**<br>38.62 → 34.80 mm | **3.01×**<br>Retargeting |
 | [Arm planning](planning/#geometry-and-transfer)<br>Baxter · 1,470 requests | pRRTC · 1,582 lines<br>A10 GPU | [388 lines](compact/baxter.cpp)<br>1 CPU core | **+78** valid paths<br>1,390 → 1,468 | **28.93×**<br>Full call per request |
-| [Multi-object tracking](tracking/)<br>SportsMOT · 45 videos | TDLP-bbox · 20.77M params<br>A10 GPU | [GapReturn](compact/gap_return.py)<br>119 lines · 1 CPU thread | HOTA **+0.133**<br>77.859 → 77.992<br>IDF1 −3.234 | **≈149×**<br>Association |
+| [Multi-object tracking](tracking/)<br>SportsMOT · 45 videos | TDLP-bbox · 20.77M params<br>A10 GPU | [GapReturn](compact/gap_return.py)<br>119 lines in the paper · 1 CPU thread | HOTA **+0.133**<br>77.859 → 77.992<br>IDF1 −3.234 | **≈149×**<br>Association |
 
 Speedups cover the named stage. With the detector fixed, association time fell from **22.595 to 0.152 ms/frame**. On Baxter, full calls averaged 219.843 and 7.599 ms. This comparison includes pRRTC’s per-request GPU setup, transfers and reset. [Timing and source counts](planning/#geometry-and-transfer) give the breakdown. Both G1 methods completed **51/52** clips with the same SONIC controller. One revision adapted Pivot Lite to H2.
 

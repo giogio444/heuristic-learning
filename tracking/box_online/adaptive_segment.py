@@ -20,6 +20,19 @@ class AdaptiveSegment:
         # The state itself stays at the last observation until a match is made.
         start = self.line[:, None]
         step = self.speed[:, None] * np.minimum(8, self.age + 1)[:, None, None]
+        # A fresh track always takes the endpoint. For large match grids,
+        # only project rows with a gap; keep the dense path for small grids
+        # where gathering and scattering rows costs more than it saves.
+        if len(start) * len(z) >= 1024:
+            gap = self.age != 0
+            if not gap.any():
+                return np.broadcast_to(start + step, (len(start), len(z), 3))
+            if np.count_nonzero(gap) * 2 < len(start):
+                near = np.broadcast_to(start + step, (len(start), len(z), 3)).copy()
+                a, b = start[gap], step[gap]
+                t = ((z - a) * b).sum(2) / np.maximum(1, (b * b).sum(2))
+                near[gap] = a + np.clip(t, 0, 1)[:, :, None] * b
+                return near
         fraction = ((z - start) * step).sum(2) / np.maximum(1, (step * step).sum(2))
         fraction = np.where(self.age[:, None] == 0, 1, np.clip(fraction, 0, 1))
         return start + fraction[:, :, None] * step
