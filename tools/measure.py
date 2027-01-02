@@ -4,6 +4,11 @@ import json
 import io
 import tokenize
 import re
+import sys
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 from compact import PY, CPP, OUT, cpp_bundle, python_bundle
 
 
@@ -27,12 +32,41 @@ def count(path):
 def compare(name, pair):
     paths, text = pair
     compact = OUT / name
-    assert compact.read_bytes() == text.encode("utf-8"), name
+    expected = text.encode("utf-8")
+    try:
+        actual = compact.read_bytes()
+    except FileNotFoundError as exc:
+        raise ValueError("missing frozen compact file") from exc
+    if actual != expected:
+        offset = next((i for i, (a, b) in enumerate(zip(expected, actual)) if a != b),
+                      min(len(expected), len(actual)))
+        if offset == len(actual):
+            detail = f"missing tail at byte offset {offset} ({len(expected)-len(actual)} bytes missing)"
+        elif offset == len(expected):
+            detail = f"extra tail at byte offset {offset} ({len(actual)-len(expected)} extra bytes)"
+        else:
+            detail = (f"first different byte at offset {offset} "
+                      f"(expected 0x{expected[offset]:02x}, actual 0x{actual[offset]:02x})")
+        raise ValueError(f"frozen compact bytes differ from regenerated source; {detail}")
     return [sum(map(count, paths)), sum(p.stat().st_size for p in paths),
-            count(compact), compact.stat().st_size]
+            count(compact), len(actual)]
+
+
+def main():
+    cases = [(name+".py", python_bundle, spec) for name, spec in PY.items()]
+    cases += [(name+".cpp", cpp_bundle, (source,)) for name, source in CPP.items()]
+    rows, errors = {}, []
+    for name, bundle, args in cases:
+        try:
+            rows[name] = compare(name, bundle(*args))
+        except (ValueError, SyntaxError, FileNotFoundError) as exc:
+            errors.append(f"{name}: {exc}")
+    if errors:
+        print("Compact verification failed (zero-based byte offsets):", file=sys.stderr)
+        print("\n".join(errors), file=sys.stderr)
+        raise SystemExit(1)
+    print(json.dumps(rows, indent=2))
 
 
 if __name__ == "__main__":
-    rows = {name+".py": compare(name+".py", python_bundle(*spec)) for name, spec in PY.items()}
-    rows.update({name+".cpp": compare(name+".cpp", cpp_bundle(main)) for name, main in CPP.items()})
-    print(json.dumps(rows, indent=2))
+    main()

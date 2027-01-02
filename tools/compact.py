@@ -32,7 +32,8 @@ class Strip(ast.NodeTransformer):
 
     def visit_ImportFrom(self, node):
         if node.module in self.local:
-            assert all(not a.asname for a in node.names)
+            if any(a.asname for a in node.names):
+                raise ValueError(f"Cannot remove aliased local import from {node.module}")
             return None
         return node
 
@@ -86,7 +87,8 @@ def dense_python(tree):
         short = body if any(x in body for x in ("f'", 'f"')) else "".join(out)
         lines.append(" " * ((len(line)-len(body))//4) + short)
     text = "\n".join(lines) + "\n"
-    assert ast.dump(ast.parse(text)) == ast.dump(tree)
+    if ast.dump(ast.parse(text)) != ast.dump(tree):
+        raise ValueError("Compacted Python changed its AST")
     return text
 
 
@@ -105,7 +107,8 @@ def python_bundle(folder, modules):
                 # Only offline.track is used by the final r168 interface.
                 if node.name == "track" and path.stem in ("weave", "two_pass"):
                     continue
-                assert node.name not in definitions, node.name
+                if node.name in definitions:
+                    raise ValueError(f"Duplicate definition: {node.name}")
                 definitions.add(node.name)
                 if isinstance(node, ast.FunctionDef):
                     shorten(node)
@@ -148,7 +151,8 @@ def cpp_bundle(main):
         for a, b in zip(tokens, tokens[1:]):
             space = TOKEN.findall(a+b) != [a, b] or a.endswith('"') or b.startswith('"')
             text += (" " if space else "") + b
-        assert TOKEN.findall(text) == tokens, (line, text)
+        if TOKEN.findall(text) != tokens:
+            raise ValueError(f"C++ token round trip failed: {line!r} -> {text!r}")
         lines.append(text)
     return paths, "\n".join(lines) + "\n"
 
