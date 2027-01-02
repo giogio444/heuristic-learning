@@ -108,7 +108,7 @@ python evaluation/test_metrics.py
 | Camera | [Sparse reconstruction](camera/hz604/sparse.py) | [hz604](compact/hz604.py) | [Camera protocol](camera/README.md) |
 | Retargeting | [Pivot Lite](pivot/PivotLite.py) | [G1](compact/pivot_lite.py) · [H2](adapt/pivot_lite_h2.py) | [Replay metrics](pivot/README.md) |
 | Planning | [Panda](planning/panda/timed.cpp) · [Baxter](planning/baxter/cpu.cpp) · [Payload](planning/load/) | [P5](compact/panda.cpp) · [P1](adapt/p1.cpp) · [Baxter](compact/baxter.cpp) · [Route](compact/load.cpp) · [Timing](compact/pace.cpp) · [Dual Panda](adapt/dual_panda_route.cpp) | [Build and score](planning/README.md) |
-| Tracking | [Four association policies](tracking/) | [Online](compact/gap_return.py) · [Offline](compact/box_offline.py) · [Online + appearance](compact/centerline.py) · [Offline + appearance](compact/appearance_offline.py) | [MOT export](tracking/README.md) |
+| Tracking | [Four association policies](tracking/) | [Online](compact/gap_return.py) · [Offline](compact/box_offline.py) · [Online + appearance](compact/centerline.py) · [Offline + appearance](evidence/release/compact/appearance_offline.py) | [MOT export](tracking/README.md) |
 
 `python tools/measure.py` rebuilds ten compact implementations in memory on CPython 3.12 and checks byte equality. Three [adaptations](adapt/) are supplied directly. The [evaluation scripts](evaluation/) work with prepared inputs. Full reruns also require the datasets and external components listed in each task guide.
 

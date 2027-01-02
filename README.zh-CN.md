@@ -108,7 +108,7 @@ python evaluation/test_metrics.py
 | 相机 | [稀疏重建](camera/hz604/sparse.py) | [hz604](compact/hz604.py) | [轨迹评测](camera/README.md) · 每段做一次相似变换对齐，计算三维相机中心误差的均方根，再对视频等权平均。 |
 | 重定向 | [Pivot Lite](pivot/PivotLite.py) | [G1](compact/pivot_lite.py) · [H2](adapt/pivot_lite_h2.py) | [回放评测](pivot/README.md) · 固定控制器，分别比较参考与人体、执行与参考、执行与人体。失败动作也纳入误差统计。 |
 | 规划 | [Panda](planning/panda/timed.cpp) · [Baxter](planning/baxter/cpu.cpp) · [带载](planning/load/) | [P5](compact/panda.cpp) · [P1](adapt/p1.cpp) · [Baxter](compact/baxter.cpp) · [路径](compact/load.cpp) · [配速](compact/pace.cpp) · [双 Panda](adapt/dual_panda_route.cpp) | [编译和计分](planning/README.md) · 固定单核 CPU 和相同请求，分别统计规划阶段和计入复核回放的全流程达标数。 |
-| 跟踪 | [四种关联策略](tracking/) | [纯框在线](compact/gap_return.py) · [纯框离线](compact/box_offline.py) · [外观在线](compact/centerline.py) · [外观离线](compact/appearance_offline.py) | [导出和计分](tracking/README.md) · 同组共用检测和允许的外观特征，分别报告 HOTA、AssA 与 IDF1。 |
+| 跟踪 | [四种关联策略](tracking/) | [纯框在线](compact/gap_return.py) · [纯框离线](compact/box_offline.py) · [外观在线](compact/centerline.py) · [外观离线](evidence/release/compact/appearance_offline.py) | [导出和计分](tracking/README.md) · 同组共用检测和允许的外观特征，分别报告 HOTA、AssA 与 IDF1。 |
 
 `python tools/measure.py` 在 CPython 3.12 中重建 10 份极简源码并逐字节核对。[另 3 份跨本体实现](adapt/)直接保留了实测文件。[评测脚本](evaluation/)读取预处理后的输入。完整复跑需要自行准备对应数据、控制器、模型和场景，具体依赖见各任务页面。
 

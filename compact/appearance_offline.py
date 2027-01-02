@@ -207,51 +207,85 @@ def _coherence(ids,vectors):
  b=np.add.reduceat(vectors[a],c,axis=0,dtype=float)
  return(b*b).sum()
 from scipy.sparse import csr_matrix
+def _mutual_votes(group,pooled):
+ r,s=np.unique(group,return_counts=True)
+ b=r[s>=2]
+ if len(b)<2 or b[-1]<=b[0]+1:
+  return
+ a=np.flatnonzero(np.isin(group,b,kind='sort'))
+ d=group[a]
+ e=np.searchsorted(b,d)
+ m=np.empty((len(b),len(a)),int)
+ q=np.empty_like(m,dtype=float)
+ for k in range(len(b)):
+  t=np.flatnonzero(e==k)
+  f=pooled[a[t]]@pooled.T
+  m[k]=t[f.argmax(axis=0)[a]]
+  f.partition(-2,axis=0)
+  q[k]=f[-1,a]-f[-2,a]
+ o,p,h=([],[],[])
+ for k,g in enumerate(b):
+  c=np.flatnonzero((q[k]>0)&(g+1<d))
+  i=m[k,c]
+  n=e[c]
+  j=q[n,i]
+  l=(m[n,i]==c)&(j>0)
+  if l.any():
+   o.append(a[i[l]])
+   p.append(a[c[l]])
+   h.append(np.minimum(q[k,c[l]],j[l]))
+ if o:
+  return(np.concatenate(o),np.concatenate(p),np.concatenate(h))
+def _common_neighbors(links,i,j):
+ c=links.getnnz(axis=1)
+ e=links.shape[1]
+ if min(c.astype(float)@c,e**2)<=1<<20:
+  return np.asarray((links@links)[i,j]).ravel()
+ b=np.flatnonzero(np.bincount(i,minlength=e))
+ k=np.minimum(e,(links@c)[b])
+ f=np.r_[0,np.cumsum(k,dtype=np.int64)]
+ g=np.empty(len(i),dtype=float)
+ a=0
+ while a<len(b):
+  h=max(a+1,np.searchsorted(f,f[a]+(1<<19),side='right')-1)
+  q=np.flatnonzero((i>=b[a])&(i<=b[h-1]))
+  d=links[b[a:h]]@links
+  g[q]=np.asarray(d[np.searchsorted(b[a:h],i[q]),j[q]]).ravel()
+  del d
+  a=h
+ return g
 def _votes(time,ids,vectors,frames):
- t=np.ones(frames,bool)
+ l=np.ones(frames,bool)
  m=[]
  for i in np.argsort(np.bincount(time,minlength=frames),kind='stable'):
-  if t[i]:
+  if l[i]:
    m.append(i)
-   t[max(0,i-8):i+9]=False
- e=np.searchsorted(sorted(m),time,side='right')
- d=np.lexsort((time,ids,e))
- x=(np.diff(e[d])!=0)|(np.diff(ids[d])!=0)
- f=np.r_[0,1+np.flatnonzero(x)]
- u=np.diff(np.r_[f,len(time)])
- y=u>=6
- if not y.any():
+   l[max(0,i-8):i+9]=False
+ d=np.searchsorted(sorted(m),time,side='right')
+ b=np.lexsort((time,ids,d))
+ q=(np.diff(d[b])!=0)|(np.diff(ids[b])!=0)
+ e=np.r_[0,1+np.flatnonzero(q)]
+ o=np.diff(np.r_[e,len(time)])
+ r=o>=6
+ if not r.any():
   return
- q=d[f+u//2][y]
- c=np.add.reduceat(vectors[d],f,axis=0,dtype=float)[y]
+ h=b[e+o//2][r]
+ c=np.add.reduceat(vectors[b],e,axis=0,dtype=float)[r]
  c/=np.maximum(1e-09,np.linalg.norm(c,axis=1,keepdims=True))
- a=e[q]
- n=len(q)
- g=np.zeros((len(m)+1,n),int)
- o=np.zeros_like(g,dtype=float)
- for k in np.unique(a):
-  A=np.flatnonzero(a==k)
-  if len(A)<2:
-   continue
-  l=c[A]@c.T
-  g[k]=A[l.argmax(axis=0)]
-  z,s=np.partition(l,-2,axis=0)[-1:-3:-1]
-  o[k]=z-s
- k,j=np.nonzero(o>0)
- i=g[k,j]
- p=(k+1<a[j])&(g[a[j],i]==j)&(o[a[j],i]>0)
- if not p.any():
+ s=d[h]
+ n=len(h)
+ g=_mutual_votes(s,c)
+ if g is None:
   return
- i,j=(i[p],j[p])
- w=np.minimum(o[a[i],j],o[a[j],i])
- v=np.bincount(i,w,minlength=n)+np.bincount(j,w,minlength=n)
- w/=np.maximum(v[i],v[j])
- b=csr_matrix((np.ones(len(i)),(i,j)),shape=(n,n))
- b=b+b.T
- r=np.asarray((b@b)[i,j]).ravel()
- h=b.getnnz(axis=1).astype(float)
- w*=r/np.sqrt(h[i]*h[j])
- return(q[i],q[j],w)
+ i,j,w=g
+ p=np.bincount(i,w,minlength=n)+np.bincount(j,w,minlength=n)
+ w/=np.maximum(p[i],p[j])
+ a=csr_matrix((np.ones(len(i)),(i,j)),shape=(n,n))
+ a=a+a.T
+ k=_common_neighbors(a,i,j)
+ f=a.getnnz(axis=1).astype(float)
+ w*=k/np.sqrt(f[i]*f[j])
+ return(h[i],h[j],w)
 def crosscheck(rows,features,frames):
  c=np.array(rows,dtype=float,copy=True)
  e=np.asarray(features,dtype=np.float32)

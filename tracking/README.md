@@ -6,7 +6,7 @@ When a detection disappears, two tracks can look equally plausible at its next o
 
 ## Match available information
 
-| Mode | Readable code | Frozen entry point | Observations |
+| Mode | Readable code | Current entry point | Observations |
 |---|---|---|---|
 | `box_online` | [GapReturn](box_online/) | [GapReturn().step(boxes)](../compact/gap_return.py) | Current and past boxes and confidence |
 | `box_offline` | [Bidirectional](box_offline/) | [track(frames)](../compact/box_offline.py) | Both time directions, gap filling and smoothing |
@@ -14,6 +14,8 @@ When a detection disappears, two tracks can look equally plausible at its next o
 | `appearance_offline` | [Bidirectional appearance](appearance_offline/) | [track(pairs, boxes="consensus")](../compact/appearance_offline.py) | Uses track-level appearance consistency to choose a direction |
 
 Create one online instance per clip and call it once per frame, including empty frames. Online outputs contain `x1,y1,x2,y2,id`. Offline outputs add the zero-based frame number as the first column. All four methods retain the upstream detector.
+
+The [measured offline appearance implementation](../evidence/release/compact/appearance_offline.py) is preserved unchanged. The current [single-file implementation](../compact/appearance_offline.py) reduces intermediate memory by compressing crosscheck vote tables and bounding sparse two-hop products. This change does not update the recorded tracking scores or establish a new full-pipeline runtime.
 
 ## Export predictions
 

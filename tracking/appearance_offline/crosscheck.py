@@ -10,6 +10,69 @@ from scipy.sparse import csr_matrix
 from weave import _scatter_features
 
 
+def _mutual_votes(group, pooled):
+    # A one-track window has no positive margin, so it cannot be either end
+    # of a mutually verified vote. Keep only rows and columns that can vote.
+    groups, counts = np.unique(group, return_counts=True)
+    active = groups[counts >= 2]
+    if len(active) < 2 or active[-1] <= active[0]+1:
+        return
+    columns = np.flatnonzero(np.isin(group, active, kind="sort"))
+    target_groups = group[columns]
+    target_index = np.searchsorted(active, target_groups)
+    best = np.empty((len(active), len(columns)), int)
+    gap = np.empty_like(best, dtype=float)
+    for k in range(len(active)):
+        ix = np.flatnonzero(target_index == k)
+        # Keep the original matrix multiplication shape and order: narrowing
+        # the dot product would risk changing its floating-point rounding.
+        scores = pooled[columns[ix]] @ pooled.T
+        best[k] = ix[scores.argmax(axis=0)[columns]]
+        scores.partition(-2, axis=0)
+        gap[k] = scores[-1, columns]-scores[-2, columns]
+
+    # Visit the same (source group, target row) order as nonzero(gap > 0)
+    # without materializing all positive margins as dense index arrays.
+    left, right, weights = [], [], []
+    for k, g in enumerate(active):
+        c = np.flatnonzero((gap[k] > 0) & (g+1 < target_groups))
+        i = best[k, c]
+        back_k = target_index[c]
+        reverse = gap[back_k, i]
+        keep = (best[back_k, i] == c) & (reverse > 0)
+        if keep.any():
+            left.append(columns[i[keep]])
+            right.append(columns[c[keep]])
+            weights.append(np.minimum(gap[k, c[keep]], reverse[keep]))
+    if left:
+        return np.concatenate(left), np.concatenate(right), np.concatenate(weights)
+
+
+def _common_neighbors(links, i, j):
+    # Squaring a sparse graph can be dense, even a star with no triangles.
+    # Keep the fast whole product for small two-hop work.
+    degree = links.getnnz(axis=1)
+    width = links.shape[1]
+    if min(degree.astype(float) @ degree, width**2) <= (1 << 20):
+        return np.asarray((links @ links)[i, j]).ravel()
+    rows = np.flatnonzero(np.bincount(i, minlength=width))
+    # The number of nonzeros in a two-hop row is bounded by both the graph
+    # width and the sum of its neighbors' degrees. Make a product only for
+    # bounded blocks of source rows and read the requested edge entries.
+    upper = np.minimum(width, (links @ degree)[rows])
+    prefix = np.r_[0, np.cumsum(upper, dtype=np.int64)]
+    result = np.empty(len(i), dtype=float)
+    start = 0
+    while start < len(rows):
+        stop = max(start+1, np.searchsorted(prefix, prefix[start]+(1 << 19), side="right")-1)
+        q = np.flatnonzero((i >= rows[start]) & (i <= rows[stop-1]))
+        product = links[rows[start:stop]] @ links
+        result[q] = np.asarray(product[np.searchsorted(rows[start:stop], i[q]), j[q]]).ravel()
+        del product
+        start = stop
+    return result
+
+
 def _votes(time, ids, vectors, frames):
     # Split at likely occlusions. Equal populations favour the earlier frame.
     free = np.ones(frames, bool)
@@ -33,30 +96,17 @@ def _votes(time, ids, vectors, frames):
     # A match must be the best choice in both directions, with a positive margin.
     group = block[row]
     n = len(row)
-    best = np.zeros((len(cuts)+1, n), int)
-    gap = np.zeros_like(best, dtype=float)
-    for k in np.unique(group):
-        ix = np.flatnonzero(group == k)
-        if len(ix) < 2:
-            continue
-        scores = pooled[ix] @ pooled.T
-        best[k] = ix[scores.argmax(axis=0)]
-        first, second = np.partition(scores, -2, axis=0)[-1:-3:-1]
-        gap[k] = first-second
-    k, j = np.nonzero(gap > 0)
-    i = best[k, j]
-    keep = (k+1 < group[j]) & (best[group[j], i] == j) & (gap[group[j], i] > 0)
-    if not keep.any():
+    votes = _mutual_votes(group, pooled)
+    if votes is None:
         return
-    i, j = i[keep], j[keep]
-    w = np.minimum(gap[group[i], j], gap[group[j], i])
+    i, j, w = votes
     mass = np.bincount(i, w, minlength=n) + np.bincount(j, w, minlength=n)
     w /= np.maximum(mass[i], mass[j])
 
     # Give most weight to matches confirmed by many of the same other intervals.
     links = csr_matrix((np.ones(len(i)), (i, j)), shape=(n, n))
     links = links + links.T
-    common = np.asarray((links @ links)[i, j]).ravel()
+    common = _common_neighbors(links, i, j)
     degree = links.getnnz(axis=1).astype(float)
     w *= common / np.sqrt(degree[i]*degree[j])
     return row[i], row[j], w
