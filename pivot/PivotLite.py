@@ -57,7 +57,8 @@ def solve(g, c):
     chain = np.eye(31)
     for i in range(2, 31):
         chain[i] += chain[m.body_parentid[i]]
-    ancestors = chain[links, 2:][None, :, :, None]
+    # Only ancestor hinges can move a marker; store those pairs once.
+    marker_idx, hinge_idx = np.nonzero(chain[links, 2:])
     rest = R.from_quat(m.body_quat[2:], scalar_first=True).as_matrix()
     axis = m.jnt_axis[1:]
     # Start from the standing pose used by the released policy.
@@ -103,11 +104,10 @@ def solve(g, c):
         residual = (target - relative @ centered).reshape(frames, -1, 1)
         world_axes = (r[:, 2:] @ axis[..., None])[..., 0]
         # Spatial Jacobian measured from the midpoint of the two hips.
-        derivative = (
-            np.cross(
-                world_axes[:, None], markers[:, :, None] - body_positions[:, None, 2:]
-            )
-            * ancestors
+        derivative = np.zeros((frames, 16, 29, 3))
+        derivative[:, marker_idx, hinge_idx] = np.cross(
+            world_axes[:, hinge_idx],
+            markers[:, marker_idx] - body_positions[:, hinge_idx + 2],
         )
         derivative -= derivative[:, :2].mean(1)[:, None]
         J = (

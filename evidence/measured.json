@@ -8,7 +8,7 @@
   "compact/load.cpp": "fc4ed9b3d656dee72cb716eac15b13c5fd028f9c9861079a694e55076da4fb49",
   "compact/pace.cpp": "c4e95df2eb317ff4cf55a35571fd58a1d1e4764515708781f63884c48b1b3934",
   "compact/panda.cpp": "1eb74de81d42d2b7cdb92d5694551acf27466c678450d3de2d815d9553ae00be",
-  "compact/pivot_lite.py": "d51a6cb04968efa60503c537eabf0e6df4a4f27588ae4c3856b2b29e9cac3466",
+  "evidence/release/compact/pivot_lite.py": "d51a6cb04968efa60503c537eabf0e6df4a4f27588ae4c3856b2b29e9cac3466",
   "adapt/dual_panda_route.cpp": "922939b4197824c764dee5a28cc79aa8ccdeec86b776e337ee4ff07f4c85423b",
   "adapt/p1.cpp": "dd61921f4cd9f1e667afd7211db5eeccff5eb55b4036e667d38118d9c762e6e7",
   "adapt/pivot_lite_h2.py": "ab6641287519e1b5d96036132317b792ebc6eb7f21dd526c771c8f12fc979ee8"

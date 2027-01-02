@@ -48,4 +48,19 @@ if __name__ == "__main__":
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compact"))
         import pivot_lite
         np.testing.assert_array_equal(q, pivot_lite.solve(robot, motion))
+        # Compare against the measured dense Jacobian, not just a second
+        # rendering of the same solver. Bring both hands across the torso.
+        import importlib.util
+        source = Path(__file__).resolve().parents[1] / "evidence/release/compact/pivot_lite.py"
+        spec = importlib.util.spec_from_file_location("measured_pivot", source)
+        measured = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(measured)
+        np.testing.assert_array_equal(q, measured.solve(robot, motion))
+        for hand, sign in (("LeftHand", -1), ("RightHand", 1)):
+            motion.positions[:, motion.index(hand), 1] += sign * np.linspace(.2, .6, 10)
+            motion.positions[:, motion.index(hand), 2] += .25
+        expected = measured.solve(robot, motion)
+        assert np.isfinite(expected).all()
+        for solver in (solve, pivot_lite.solve):
+            np.testing.assert_array_equal(solver(robot, motion), expected)
     print("G1 reference", q.shape)
