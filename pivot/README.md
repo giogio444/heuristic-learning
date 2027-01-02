@@ -6,6 +6,8 @@ A close match to human landmarks can ask more of a waist joint than the controll
 
 The coding agent used simulation feedback during development. Running the [retargeter](PivotLite.py) requires no controller rollout. The implementation returns a reference trajectory.
 
+The current G1 solver evaluates cross products only for marker–hinge pairs on the same ancestor chain. It still solves the full joint system. The [measured version](../evidence/release/compact/pivot_lite.py) is preserved byte for byte for the published results. The compact check compares both current implementations against it.
+
 ## Produce a reference
 
 Use an environment with [EMR 0.2.10](https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.2.10), its evaluation modules and G1 assets, NumPy, SciPy and MuJoCo. Follow EMR's asset setup and set `EMR_ASSETS_DIR` accordingly. The G1 check used MuJoCo 3.17.0.
