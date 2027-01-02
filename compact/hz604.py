@@ -142,6 +142,26 @@ def skew(v):
  x,y,z=v.T
  o=np.zeros_like(x)
  return np.stack([o,-z,y,z,o,-x,-y,x,o],1).reshape(-1,3,3)
+def _jacobian(q,v,f,w):
+ J=np.empty((len(q),2,3))
+ J[:,:,:2]=np.eye(2)
+ J[:,:,2]=-v
+ J*=(f/np.maximum(q[:,2:],1e-06))[:,:,None]*w
+ A=np.concatenate([J@-skew(q),J],axis=2)
+ return(J,A)
+def _frozen_blocks(t,m,q,v,f,w,rhs,F):
+ c=np.zeros((m,6,6))
+ a=np.zeros((m,6,1))
+ h=None if F is None else np.zeros((m,6,F.shape[2]))
+ for d in range(0,len(t),4096):
+  b=slice(d,d+4096)
+  _,A=_jacobian(q[b],v[b],f,w[b])
+  e=A.transpose(0,2,1)
+  np.add.at(c,t[b],e@A)
+  np.add.at(a,t[b],e@rhs[b])
+  if F is not None:
+   np.add.at(h,t[b],e@F[b])
+ return(c,a.ravel(),h)
 def row_flow(p,t,k,f,R,C,X,height,clock):
  def project(i):
   xyz=np.einsum('ij,ijk->ik',X[k]-C[i],R[i])
@@ -177,11 +197,11 @@ def adjust(p,K,R,C,X,steps=8,calibrate=False,strength=0.0,order=3,timestamps=Non
  def prior(c):
   G=max(1e-12,np.linalg.norm(D@c))
   return np.sqrt(strength*m)*(z@c)/G
- i=height is not None
- j=int(calibrate)+int(i)
- o=np.zeros(j)
- E=np.array(([4.0]if calibrate else[])+([25.0]if i else[]))
- if i:
+ j=height is not None
+ i=int(calibrate)+int(j)
+ o=np.zeros(i)
+ E=np.array(([4.0]if calibrate else[])+([25.0]if j else[]))
+ if j:
   O=row_flow(p,t,k,f0,R,C,X,height,l)
   if scan is not None:
    O=scan(t,xy,O)
@@ -191,7 +211,7 @@ def adjust(p,K,R,C,X,steps=8,calibrate=False,strength=0.0,order=3,timestamps=Non
   q=np.einsum('ij,ijk->ik',X[k]-C[t],R[t])
   pred=q[:,:2]/np.maximum(q[:,2:],1e-06)
   residual=u-pred*f
-  if i:
+  if j:
    residual-=param[-1]*O
   N=np.log1p((residual**2).sum(1)/r)
   s=E@np.square(param)
@@ -212,13 +232,7 @@ def adjust(p,K,R,C,X,steps=8,calibrate=False,strength=0.0,order=3,timestamps=Non
  for _ in range(steps):
   s,N,q,v,e=state
   w=np.exp(-0.5*N[:,None,None])
-  J=np.empty((len(t),2,3))
-  J[:,:,:2]=np.eye(2)
-  J[:,:,2]=-v
-  J*=(f/np.maximum(q[:,2:],1e-06))[:,:,None]*w
   rhs=e[...,None]*w
-  A=np.concatenate([J@-skew(q),J],axis=2)
-  At=A.transpose(0,2,1)
   def collect(index,num,x):
    out=np.zeros((num,*x.shape[1:]))
    np.add.at(out,index,x)
@@ -230,9 +244,20 @@ def adjust(p,K,R,C,X,steps=8,calibrate=False,strength=0.0,order=3,timestamps=Non
    return H
   def diagonal(blocks):
    return bsr_matrix((blocks,np.arange(m),np.arange(m+1)))
-  S=diagonal(damp(collect(t,m,At@A)))
-  g=collect(t,m,At@rhs).ravel()
-  if not freeze:
+  F=None
+  if i:
+   cols=([v*f]if calibrate else[])+([O]if j else[])
+   F=np.stack(cols,axis=2)*w
+  if freeze:
+   normal,g,h=_frozen_blocks(t,m,q,v,f,w,rhs,F)
+   S=diagonal(damp(normal))
+   if i:
+    h=h.reshape(6*m,i)
+  else:
+   J,A=_jacobian(q,v,f,w)
+   At=A.transpose(0,2,1)
+   S=diagonal(damp(collect(t,m,At@A)))
+   g=collect(t,m,At@rhs).ravel()
    B=J@R[t].transpose(0,2,1)
    Bt=B.transpose(0,2,1)
    inv=np.linalg.inv(damp(collect(k,n,Bt@B)))
@@ -261,19 +286,18 @@ def adjust(p,K,R,C,X,steps=8,calibrate=False,strength=0.0,order=3,timestamps=Non
    border=np.array([[ratio,1.0],[1.0,0.0]])
    S=sp.bmat([[S+V*(P.T@P),low],[low.T,border]],format='csc')
    g=np.r_[g+V*(u1-ratio*u2),0.0,0.0]
-  if j:
-   cols=([v*f]if calibrate else[])+([O]if i else[])
-   F=np.stack(cols,axis=2)*w
-   h=collect(t,m,At@F).reshape(6*m,j)
-   L=F.reshape(-1,j)
+  if i:
+   if not freeze:
+    h=collect(t,m,At@F).reshape(6*m,i)
+   L=F.reshape(-1,i)
    H=L.T@L
    H+=np.diag(lam*H.diagonal()+r*E)
    grad=L.T@rhs.ravel()-r*E*o
    if not freeze:
     Bf=collect(k,n,Bt@F)
-    M=Bf.reshape(-1,j).T
+    M=Bf.reshape(-1,i).T
     h-=left@M.T
-    H-=M@(inv@Bf).reshape(-1,j)
+    H-=M@(inv@Bf).reshape(-1,i)
     grad-=M@(inv@b).ravel()
    if strength:
     h=np.pad(h,((0,2),(0,0)))
@@ -284,15 +308,15 @@ def adjust(p,K,R,C,X,steps=8,calibrate=False,strength=0.0,order=3,timestamps=Non
    raise ValueError('linear-residual')
   saved=f.copy()
   a=o.copy()
-  if j:
-   a+=np.clip(d[-j:],-0.25,0.25)
-   if i:
+  if i:
+   a+=np.clip(d[-i:],-0.25,0.25)
+   if j:
     a[-1]=np.clip(a[-1],-readout_limit,readout_limit)
    if calibrate:
     f=f0*np.exp(a[0])
    if not freeze:
     b=b-Bf@(a-o)[:,None]
-   d=d[:-j]
+   d=d[:-i]
   if strength:
    d=d[:-2]
   dX=0.0 if freeze else(inv@(b-(W@d).reshape(n,3,1)))[...,0]
@@ -312,7 +336,7 @@ def adjust(p,K,R,C,X,steps=8,calibrate=False,strength=0.0,order=3,timestamps=Non
  Y=(R,C,X)
  if calibrate:
   Y+=(float(f[0]),)
- Z=Y+((float(o[-1]),)if i else())
+ Z=Y+((float(o[-1]),)if j else())
  return Z+(lam,)if return_lam else Z
 def velocities(gray,keys):
  def selected(indices):

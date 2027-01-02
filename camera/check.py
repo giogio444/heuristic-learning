@@ -33,12 +33,49 @@ def estimate(frames, compact):
     return recover(frames, K, gap=4)
 
 
+def check_frozen_chunks(compact=False):
+    """Compare chunked frozen normal blocks with one-batch accumulation."""
+    if compact:
+        from hz604 import _frozen_blocks, _jacobian
+    else:
+        from bundle import _frozen_blocks, _jacobian
+    rng = np.random.default_rng(402)
+    for n in (4095, 4096, 4097):
+        t = rng.integers(5, size=n)
+        q = rng.normal(size=(n, 3))
+        q[:, 2] = np.abs(q[:, 2]) + 1
+        v = q[:, :2] / q[:, 2:]
+        f = np.array([500., 520.])
+        w = rng.uniform(.01, 1, size=(n, 1, 1))
+        rhs = rng.normal(size=(n, 2, 1))
+        _, A = _jacobian(q, v, f, w)
+        At = A.transpose(0, 2, 1)
+
+        def collect(x):
+            out = np.zeros((5, *x.shape[1:]))
+            np.add.at(out, t, x)
+            return out
+
+        for count in (0, 1, 2):
+            F = rng.normal(size=(n, 2, count)) if count else None
+            normal, gradient, h = _frozen_blocks(t, 5, q, v, f, w, rhs, F)
+            np.testing.assert_array_equal(normal, collect(At @ A))
+            np.testing.assert_array_equal(gradient, collect(At @ rhs).ravel())
+            if count:
+                np.testing.assert_array_equal(h, collect(At @ F))
+            else:
+                assert h is None
+
+
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("--compact", action="store_true")
     opts = args.parse_args()
     root = Path(__file__).resolve().parent
     sys.path[:0] = [str(root / "hz604"), str(root.parent / "compact")]
+    check_frozen_chunks()
+    if opts.compact:
+        check_frozen_chunks(True)
     frames = sample()
     expected = estimate(frames, False)
     assert expected["center"].shape == (len(frames), 3)

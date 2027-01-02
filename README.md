@@ -55,7 +55,7 @@ Can 119 lines follow a dancer through a crossing?
 
 | Task | Baseline | Our program | Result · baseline → ours | Speedup |
 |---|---|---|---|---|
-| [Camera motion](camera/)<br>17 indoor videos | WildPose · 1.045B params<br>A10 + 4 CPU cores | [758 lines](compact/hz604.py)<br>2 CPU cores | Mean ATE **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>Inference |
+| [Camera motion](camera/)<br>17 indoor videos | WildPose · 1.045B params<br>A10 + 4 CPU cores | [758 lines](evidence/release/compact/hz604.py)<br>2 CPU cores | Mean ATE **−34.25%**<br>10.56 → 6.95 mm | **6.42×**<br>Inference |
 | [Retargeting](pivot/)<br>G1 · 52 new clips | EMR<br>3,627 lines | [Pivot Lite](compact/pivot_lite.py)<br>105 lines | Tracking error **−9.9%**<br>38.62 → 34.80 mm | **3.01×**<br>Retargeting |
 | [Arm planning](planning/#geometry-and-transfer)<br>Baxter · 1,470 requests | pRRTC · 1,582 lines<br>A10 GPU | [388 lines](compact/baxter.cpp)<br>1 CPU core | **+78** valid paths<br>1,390 → 1,468 | **28.93×**<br>Full call per request |
 | [Multi-object tracking](tracking/)<br>SportsMOT · 45 videos | TDLP-bbox · 20.77M params<br>A10 GPU | [GapReturn](compact/gap_return.py)<br>119 lines · 1 CPU thread | HOTA **+0.133**<br>77.859 → 77.992<br>IDF1 −3.234 | **≈149×**<br>Association |
@@ -105,7 +105,7 @@ python evaluation/test_metrics.py
 
 | Experiment | Readable entry | Measured implementation | Run and evaluate |
 |---|---|---|---|
-| Camera | [Sparse reconstruction](camera/hz604/sparse.py) | [hz604](compact/hz604.py) | [Camera protocol](camera/README.md) |
+| Camera | [Sparse reconstruction](camera/hz604/sparse.py) | [hz604](evidence/release/compact/hz604.py) | [Camera protocol](camera/README.md) |
 | Retargeting | [Pivot Lite](pivot/PivotLite.py) | [G1](compact/pivot_lite.py) · [H2](adapt/pivot_lite_h2.py) | [Replay metrics](pivot/README.md) |
 | Planning | [Panda](planning/panda/timed.cpp) · [Baxter](planning/baxter/cpu.cpp) · [Payload](planning/load/) | [P5](compact/panda.cpp) · [P1](adapt/p1.cpp) · [Baxter](compact/baxter.cpp) · [Route](compact/load.cpp) · [Timing](compact/pace.cpp) · [Dual Panda](adapt/dual_panda_route.cpp) | [Build and score](planning/README.md) |
 | Tracking | [Four association policies](tracking/) | [Online](compact/gap_return.py) · [Offline](compact/box_offline.py) · [Online + appearance](compact/centerline.py) · [Offline + appearance](compact/appearance_offline.py) | [MOT export](tracking/README.md) |
