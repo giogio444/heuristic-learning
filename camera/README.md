@@ -4,7 +4,9 @@
 
 Moving subjects can dominate a feature match. If two windows reconstruct the same static room, their relative orientation should stay nearly constant over the overlap. [The repair step](hz604/reconstruct.py#L137) checks the two ends. A large change in relative rotation, together with parallax and track support, can trigger relocalization against the neighboring map. Reprojection and support tests decide whether to keep the change.
 
-The solver matches RootSIFT features, triangulates local landmarks, optimizes poses and structure with bundle adjustment, and recovers intermediate frames using bidirectional sparse optical flow. It also estimates rolling-shutter readout. The 758 effective lines in [hz604.py](../compact/hz604.py) implement the same core as [the readable solver](hz604/sparse.py). No network weights are required.
+The solver matches RootSIFT features, triangulates local landmarks, optimizes poses and structure with bundle adjustment, and recovers intermediate frames using bidirectional sparse optical flow. It also estimates rolling-shutter readout. No network weights are required.
+
+The paper used the [758-line solver](../evidence/release/compact/hz604.py). The [current compact solver](../compact/hz604.py) and [readable implementation](hz604/sparse.py) select local tracks before expanding sparse observations on long clips.
 
 ## Run
 
@@ -36,7 +38,7 @@ Omit `--truth` for inference alone. The optional file is a finite `(T,3)` array 
 
 ### Optional image archive reader
 
-For a Linux timing run, the [archive reader](hz604/rgb.py) uses `camera.json` and `rgb.tar` in one input directory. The JSON contains `n`, `size` as [original width, original height, final width, final height, crop per edge], `intrinsics` as [fx, fy, cx, cy] in original pixels and `dist` as OpenCV distortion coefficients or an empty list. The tar members are encoded image files named `000000.rgb`, `000001.rgb`, and so on in temporal order. From an empty working directory run `python /path/to/camera/hz604/predict.py /path/to/input`. It writes `pred.npz` and `cost.json`. This entry uses the readable code. The [evaluation adapter](../evaluation/camera.py) uses the measured compact file.
+For a Linux timing run, the [archive reader](hz604/rgb.py) uses `camera.json` and `rgb.tar` in one input directory. The JSON contains `n`, `size` as [original width, original height, final width, final height, crop per edge], `intrinsics` as [fx, fy, cx, cy] in original pixels and `dist` as OpenCV distortion coefficients or an empty list. The tar members are encoded image files named `000000.rgb`, `000001.rgb`, and so on in temporal order. From an empty working directory run `python /path/to/camera/hz604/predict.py /path/to/input`. It writes `pred.npz` and `cost.json`. This entry uses the readable code. The [evaluation adapter](../evaluation/camera.py) imports the current compact solver. For the paper solver and its original evaluation code, run the same commands from [the paper revision](https://github.com/giogio444/heuristic-learning/tree/07aae51ff077b46a40a29dc4dcc8f468eb47a2a8).
 
 ## Match the evaluation
 

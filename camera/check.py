@@ -33,12 +33,36 @@ def estimate(frames, compact):
     return recover(frames, K, gap=4)
 
 
+def check_sparse_stitch():
+    """Check visibility and depth reuse on both sides of the sparse crossover."""
+    from stitch import stitch
+    from tracks import Tracks
+
+    rng = np.random.default_rng(325)
+    for count in (256, 257, 4096):
+        ids = rng.choice(count, 32, replace=False)
+        xy = rng.normal(size=(21, len(ids), 2))
+        t, j = np.nonzero(rng.random(xy.shape[:2]) > .2)
+        tracks = Tracks.from_edges(t, ids[j], xy[t, j], (21, count))
+        maps = []
+        for i in (0, 4, 8, 12):
+            r = np.repeat(np.eye(3)[None], 9, axis=0)
+            c = rng.uniform(-.2, .2, (9, 3))
+            points = rng.normal(size=(len(ids), 3))
+            points[:, 2] += 3
+            maps.append((i, r, c, rng.permutation(ids), points))
+        expected = stitch(maps, tracks[:])
+        for actual, ref in zip(stitch(maps, tracks), expected):
+            np.testing.assert_array_equal(actual, ref)
+
+
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("--compact", action="store_true")
     opts = args.parse_args()
     root = Path(__file__).resolve().parent
     sys.path[:0] = [str(root / "hz604"), str(root.parent / "compact")]
+    check_sparse_stitch()
     frames = sample()
     expected = estimate(frames, False)
     assert expected["center"].shape == (len(frames), 3)
