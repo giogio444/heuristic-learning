@@ -31,6 +31,50 @@ def associate(mode, boxes, features=None):
     return np.vstack(rows) if rows else np.empty((0, 6))
 
 
+# Keep temporary Python row objects and feature norm products bounded on long clips.
+_EXPORT_ROWS = 4096
+_FEATURE_ELEMENTS = 1 << 20
+
+
+def _ordered_rows(tracks):
+    """Yield Python rows in the same order as sorted(tracks.tolist())."""
+    n = len(tracks)
+    # The normal case is finite, but preserve the previous sort semantics for
+    # non-finite output rather than relying on NumPy's different NaN ordering.
+    if n <= _EXPORT_ROWS or not all(
+        np.isfinite(tracks[i:i + _EXPORT_ROWS]).all() for i in range(0, n, _EXPORT_ROWS)
+    ):
+        yield from sorted(tracks.tolist())
+        return
+    times = tracks[:, 0]
+    ordered = np.all(times[:-1] <= times[1:])
+    start = 0
+    while start < n:
+        # Tracker outputs are normally ordered by frame. Complete each frame
+        # before sorting a block; a single frame may span several write batches.
+        stop = min(start + _EXPORT_ROWS, n) if ordered else n
+        if ordered and stop < n:
+            stop = np.searchsorted(times, times[stop - 1], side="right")
+        block = tracks[start:stop]
+        order = np.lexsort(block[:, ::-1].T)
+        for i in range(0, len(block), _EXPORT_ROWS):
+            # Convert only the write batch to Python scalars, matching the
+            # previous formatting (including rounding and signed zero).
+            yield from block[order[i:i + _EXPORT_ROWS]].tolist()
+        start = stop
+
+
+def _normalized_features(x):
+    """Apply the existing per-row norm test without a full-size product."""
+    # A one-row tail can change the reduction order for column-major inputs
+    # and flip the decision at the normalization tolerance.
+    if not x.flags.c_contiguous:
+        return np.allclose(np.linalg.norm(x, axis=1), 1., atol=.002)
+    rows = max(1, _FEATURE_ELEMENTS // x.shape[1])
+    return all(np.allclose(np.linalg.norm(x[i:i + rows], axis=1), 1., atol=.002)
+               for i in range(0, len(x), rows))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=MODES)
@@ -53,12 +97,12 @@ def main():
             x = np.asarray(data["features"], dtype=np.float32)
             if x.ndim != 2 or x.shape[0] != len(boxes) or x.shape[1] == 0:
                 parser.error("Expected one feature vector per detection")
-            if not np.allclose(np.linalg.norm(x, axis=1), 1., atol=.002):
+            if not _normalized_features(x):
                 parser.error("L2-normalize feature vectors first")
             features = np.split(x, ix[1:-1])
     tracks = associate(args.mode, frames, features)
     with args.output.open("w", encoding="ascii") as output:
-        for t, x, y, r, b, identity in sorted(tracks.tolist()):
+        for t, x, y, r, b, identity in _ordered_rows(tracks):
             output.write(f"{int(t)+1},{int(identity)},{x+1:.6f},{y+1:.6f},"
                          f"{r-x:.6f},{b-y:.6f},1,-1,-1,-1\n")
     print(f"{len(frames)} frames, {len(tracks)} boxes")
