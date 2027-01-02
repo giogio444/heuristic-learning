@@ -2,6 +2,10 @@
 
 [English](../README.md) · [中文](../README.zh-CN.md)
 
+The [paper revision](https://github.com/giogio444/heuristic-learning/tree/07aae51ff077b46a40a29dc4dcc8f468eb47a2a8) pairs the original evaluators with the exact solvers used for the tables. For current code, `tools/measure.py` checks the compact implementations against their readable sources. For the paper, `evidence/check.py` verifies the files listed in [the measured manifest](../evidence/measured.json).
+
+复现论文中的整套评测请使用 [论文版本](https://github.com/giogio444/heuristic-learning/tree/07aae51ff077b46a40a29dc4dcc8f468eb47a2a8)。当前分支的相机与 G1 求解器已优化，原始实测程序保留在 [归档目录](../evidence/release/compact/)。
+
 ## Three levels of verification
 
 | Level | What to run | What it establishes |

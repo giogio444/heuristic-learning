@@ -13,6 +13,32 @@ def skew(v):
     return np.stack([o, -z, y, z, o, -x, -y, x, o], 1).reshape(-1, 3, 3)
 
 
+def _jacobian(q, v, f, w):
+    J = np.empty((len(q), 2, 3))
+    J[:, :, :2] = np.eye(2)
+    J[:, :, 2] = -v
+    J *= (f / np.maximum(q[:, 2:], 1e-6))[:, :, None] * w
+    A = np.concatenate([J @ -skew(q), J], axis=2)
+    return J, A
+
+
+def _frozen_blocks(t, m, q, v, f, w, rhs, F):
+    # Accumulate contiguous chunks in observation order without allocating
+    # one normal block (6x6) per observation across the entire clip.
+    normal = np.zeros((m, 6, 6))
+    gradient = np.zeros((m, 6, 1))
+    h = None if F is None else np.zeros((m, 6, F.shape[2]))
+    for start in range(0, len(t), 4096):
+        seg = slice(start, start + 4096)
+        _, A = _jacobian(q[seg], v[seg], f, w[seg])
+        At = A.transpose(0, 2, 1)
+        np.add.at(normal, t[seg], At @ A)
+        np.add.at(gradient, t[seg], At @ rhs[seg])
+        if F is not None:
+            np.add.at(h, t[seg], At @ F[seg])
+    return normal, gradient.ravel(), h
+
+
 def row_flow(p, t, k, f, R, C, X, height, clock):
     """Pixel velocity times normalized row, for one complete readout interval."""
 
@@ -121,13 +147,7 @@ def adjust(
     for _ in range(steps):
         total, loss, q, v, e = state
         w = np.exp(-0.5 * loss[:, None, None])
-        J = np.empty((len(t), 2, 3))
-        J[:, :, :2] = np.eye(2)
-        J[:, :, 2] = -v
-        J *= (f / np.maximum(q[:, 2:], 1e-6))[:, :, None] * w
         rhs = e[..., None] * w
-        A = np.concatenate([J @ -skew(q), J], axis=2)
-        At = A.transpose(0, 2, 1)
 
         def collect(index, num, x):
             out = np.zeros((num, *x.shape[1:]))
@@ -143,9 +163,20 @@ def adjust(
         def diagonal(blocks):
             return bsr_matrix((blocks, np.arange(m), np.arange(m + 1)))
 
-        S = diagonal(damp(collect(t, m, At @ A)))
-        g = collect(t, m, At @ rhs).ravel()
-        if not freeze:
+        F = None
+        if count:
+            cols = ([v * f] if calibrate else []) + ([drift] if rolling else [])
+            F = np.stack(cols, axis=2) * w
+        if freeze:
+            normal, g, h = _frozen_blocks(t, m, q, v, f, w, rhs, F)
+            S = diagonal(damp(normal))
+            if count:
+                h = h.reshape(6 * m, count)
+        else:
+            J, A = _jacobian(q, v, f, w)
+            At = A.transpose(0, 2, 1)
+            S = diagonal(damp(collect(t, m, At @ A)))
+            g = collect(t, m, At @ rhs).ravel()
             B = J @ R[t].transpose(0, 2, 1)
             Bt = B.transpose(0, 2, 1)
             inv = np.linalg.inv(damp(collect(k, n, Bt @ B)))
@@ -178,9 +209,8 @@ def adjust(
             S = sp.bmat([[S + alpha * (P.T @ P), low], [low.T, border]], format="csc")
             g = np.r_[g + alpha * (u1 - ratio * u2), 0.0, 0.0]
         if count:
-            cols = ([v * f] if calibrate else []) + ([drift] if rolling else [])
-            F = np.stack(cols, axis=2) * w
-            h = collect(t, m, At @ F).reshape(6 * m, count)
+            if not freeze:
+                h = collect(t, m, At @ F).reshape(6 * m, count)
             L = F.reshape(-1, count)
             H = L.T @ L
             H += np.diag(lam * H.diagonal() + radius2 * weights)

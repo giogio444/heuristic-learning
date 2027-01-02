@@ -6,7 +6,7 @@ Moving subjects can dominate a feature match. If two windows reconstruct the sam
 
 The solver matches RootSIFT features, triangulates local landmarks, optimizes poses and structure with bundle adjustment, and recovers intermediate frames using bidirectional sparse optical flow. It also estimates rolling-shutter readout. No network weights are required.
 
-The paper used the [758-line solver](../evidence/release/compact/hz604.py). The [current compact solver](../compact/hz604.py) and [readable implementation](hz604/sparse.py) select local tracks before expanding sparse observations on long clips.
+The paper used the [758-line solver](../evidence/release/compact/hz604.py). The [current compact solver](../compact/hz604.py) and [readable implementation](hz604/sparse.py) select local tracks before expanding sparse observations. When landmarks are fixed, they accumulate camera updates in blocks of 4,096 observations to limit temporary memory.
 
 ## Run
 
@@ -17,7 +17,7 @@ python -m pip install -r requirements.txt
 python camera/check.py --compact
 ```
 
-This generates 33 frames with 48 textured patches at varying depths. It checks every returned array against the readable implementation. The number of reconstructed points may vary with library versions.
+This generates 33 frames with 48 textured patches at varying depths. It compares every returned field across the readable, compact and archived paper solvers. The number of reconstructed points may vary with library versions.
 
 For a real clip prepare a NumPy archive with `gray` of shape `(T,H,W)` in uint8 and the corresponding rectified `K` of shape `(3,3)`. Sort frames and synchronize the ground truth before running. Use a textured sequence with parallax. The model can fail to initialize in scenes with too little visual support.
 
