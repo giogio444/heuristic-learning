@@ -18,6 +18,9 @@ class AdaptiveSegment:
     def _project(self, z):
         # After a gap the next position can lie anywhere on a bounded segment.
         # The state itself stays at the last observation until a match is made.
+        # With no gaps every projection ends at the one-step prediction.
+        if not self.age.any():
+            return np.broadcast_to((self.line + self.speed)[:, None], (len(self.age), len(z), 3))
         start = self.line[:, None]
         step = self.speed[:, None] * np.minimum(8, self.age + 1)[:, None, None]
         fraction = ((z - start) * step).sum(2) / np.maximum(1, (step * step).sum(2))

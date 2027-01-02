@@ -6,7 +6,7 @@ When a detection disappears, two tracks can look equally plausible at its next o
 
 ## Match available information
 
-| Mode | Readable code | Frozen entry point | Observations |
+| Mode | Readable code | Current entry point | Observations |
 |---|---|---|---|
 | `box_online` | [GapReturn](box_online/) | [GapReturn().step(boxes)](../compact/gap_return.py) | Current and past boxes and confidence |
 | `box_offline` | [Bidirectional](box_offline/) | [track(frames)](../compact/box_offline.py) | Both time directions, gap filling and smoothing |
@@ -14,6 +14,8 @@ When a detection disappears, two tracks can look equally plausible at its next o
 | `appearance_offline` | [Bidirectional appearance](appearance_offline/) | [track(pairs, boxes="consensus")](../compact/appearance_offline.py) | Uses track-level appearance consistency to choose a direction |
 
 Create one online instance per clip and call it once per frame, including empty frames. Online outputs contain `x1,y1,x2,y2,id`. Offline outputs add the zero-based frame number as the first column. All four methods retain the upstream detector.
+
+The current [121-line GapReturn](../compact/gap_return.py) uses the one-step prediction directly when all active tracks were present in the previous frame. If any track has a gap, the original segment projection handles the whole frame.
 
 ## Export predictions
 
@@ -46,7 +48,7 @@ Use the real sequence name in place of `sequence`. The exporter writes ten-colum
 | TDLP-bbox · A10 | 77.859 | **69.255** | **83.014** | 20,771,842 | 22.595 |
 | GapReturn · one CPU thread | **77.992** | 68.942 | 79.780 | 0 | 0.152 |
 
-The 95% paired interval for the HOTA difference spans −2.372 to +3.052 points. GapReturn has 119 effective lines and a similar HOTA score, but its IDF1 is 3.234 points lower. Detector cost and parameters are excluded.
+The 95% paired interval for the HOTA difference spans −2.372 to +3.052 points. The [paper version of GapReturn](../evidence/release/compact/gap_return.py) has 119 effective lines and a similar HOTA score, but its IDF1 is 3.234 points lower. Detector cost and parameters are excluded.
 
 **Transfer and re-evaluation.** Use matched detections for each pair, the same OSNet embeddings for appearance rows, and disable camera compensation. The two subsets are from training splits. The SportsMOT transfer column uses the DanceTrack configuration, including [DanceTrack TDLP weights](https://huggingface.co/Robotmurlock/tdlp_dancetrack_bboxes). Each cell is our HOTA / baseline HOTA.
 

@@ -7,6 +7,8 @@ class AdaptiveSegment:
   self.line=self.speed=np.empty((0,3))
   self.ids=self.age=self.hits=np.empty(0,int)
  def _project(self,z):
+  if not self.age.any():
+   return np.broadcast_to((self.line+self.speed)[:,None],(len(self.age),len(z),3))
   c=self.line[:,None]
   b=self.speed[:,None]*np.minimum(8,self.age+1)[:,None,None]
   a=((z-c)*b).sum(2)/np.maximum(1,(b*b).sum(2))

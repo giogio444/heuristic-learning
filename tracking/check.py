@@ -1,4 +1,4 @@
-"""Exercise one frozen backend per process, without weights or video."""
+"""Exercise one tracking backend per process, without weights or video."""
 import subprocess
 import sys
 from pathlib import Path
@@ -32,7 +32,25 @@ def run(mode, compact, boxes, features):
     return np.vstack(outputs)
 
 
+def check_projection():
+    from runpy import run_path
+    root = Path(__file__).resolve().parents[1]
+    paper = run_path(str(root / "evidence/release/compact/gap_return.py"))["GapReturn"]()
+    current = run_path(str(root / "compact/gap_return.py"))["GapReturn"]()
+    rng = np.random.default_rng(1729)
+    for count, detections in ((0, 0), (0, 3), (4, 0), (9, 12), (32, 40)):
+        paper.line = current.line = rng.normal(size=(count, 3))
+        paper.speed = current.speed = rng.normal(size=(count, 3))
+        z = rng.normal(size=(detections, 3))
+        for gaps in (0, 1, count):
+            paper.age = current.age = np.zeros(count, dtype=int)
+            current.age[:gaps] = 3
+            np.testing.assert_array_equal(current._project(z), paper._project(z))
+
+
 def check(mode):
+    if mode == "box_online":
+        check_projection()
     boxes = [np.array([[10 + t, 20., 40 + t, 90., .99]]) for t in range(18)]
     boxes[7] = np.empty((0, 5))
     features = [np.eye(1, 8, dtype="f")[:len(b)] for b in boxes]
