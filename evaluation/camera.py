@@ -13,15 +13,42 @@ def ate_mm(pred, truth):
         raise ValueError("Expected two matching (T,3) trajectories with at least three frames")
     if not (np.isfinite(pred).all() and np.isfinite(truth).all()):
         raise ValueError("Non-finite camera center")
-    x = pred - pred.mean(axis=0)
-    y = truth - truth.mean(axis=0)
+
+    def normalize(points):
+        # Remove translation before taking a mean: even a constant array
+        # can acquire a small, spurious residual through summation.
+        with np.errstate(over="ignore"):
+            delta = points - points[0]
+        extent = np.max(np.abs(delta))
+        if not np.isfinite(extent):
+            extent = np.max(np.abs(points))
+            delta = points
+        if extent == 0:
+            raise ValueError("Cannot recover a similarity scale")
+        unit = delta / extent
+        return unit - unit.mean(axis=0), extent
+
+    # The predicted scale cancels in the fit. Only restore truth units.
+    x, _ = normalize(pred)
+    y, meters = normalize(truth)
     u, s, vt = np.linalg.svd(x.T @ y)
     sign = np.array([1., 1., np.linalg.det(u @ vt)])
-    if s[0] == 0:
+    # Centering and the dot products can leave a rounding-sized covariance
+    # even when two moving trajectories have exactly zero covariance. Reject
+    # an unobservable scale, not a low matrix rank: straight motion is valid.
+    tolerance = np.finfo(float).eps * max(x.shape) * np.linalg.norm(x) * np.linalg.norm(y)
+    if s[0] <= tolerance:
         raise ValueError("Cannot recover a similarity scale")
     scale = (s @ sign) / np.sum(x * x)
+    if not np.isfinite(scale) or scale <= 0:
+        raise ValueError("Cannot recover a similarity scale")
     residual = scale * (x @ (u * sign) @ vt) - y
-    return 1000 * np.sqrt(np.mean(np.sum(residual**2, axis=1)))
+    # Tiny transverse errors can survive normalization but vanish when squared.
+    rms = np.hypot.reduce(residual.ravel()) / np.sqrt(len(residual))
+    error = float(1000 * rms) * float(meters)
+    if not np.isfinite(error):
+        raise ValueError("Non-finite aligned error")
+    return error
 
 
 def main():

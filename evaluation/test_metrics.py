@@ -26,6 +26,51 @@ class Metrics(unittest.TestCase):
         with self.assertRaises(ValueError):
             ate_mm(a, b[1:])
 
+    def test_stationary_centers_have_no_scale(self):
+        moving = np.random.default_rng(556).normal(size=(7, 3))
+        still = np.tile([.1, .2, .3], (7, 1))
+        for pair in ((moving, still), (still, moving), (still, still)):
+            with self.assertRaises(ValueError):
+                ate_mm(*pair)
+
+    def test_monocular_units_and_straight_motion(self):
+        pred = np.random.default_rng(15).normal(size=(20, 3))
+        truth = pred.copy()
+        truth[4, 0] += .1
+        expected = ate_mm(pred, truth)
+        self.assertGreater(expected, 1)
+        for factor in (1e-300, 1e-200, 1e200, 1e300):
+            self.assertAlmostEqual(ate_mm(factor * pred, truth), expected)
+            self.assertAlmostEqual(ate_mm(pred, factor * truth) / factor, expected)
+        line = np.arange(21.).reshape(7, 3)
+        self.assertLess(ate_mm(line + 1e12, line), 1e-8)
+
+    def test_small_transverse_error_on_a_large_trajectory(self):
+        pred = np.zeros((3, 3))
+        pred[:, 0] = [0., 1e200, 2e200]
+        truth = pred.copy()
+        truth[1, 1] = 1.
+        # Centering leaves y residuals of -1/3, 2/3, -1/3 meters.
+        self.assertAlmostEqual(ate_mm(pred, truth), 1000 * np.sqrt(2) / 3)
+
+    def test_zero_covariance_has_no_observable_scale(self):
+        # Exact integer covariance is zero, but normalizing by thirds can
+        # produce a floating-point remainder near 3e-17.
+        x = np.array([0, 1, 2, 4])
+        y = np.array([1, -2, 1, 0])
+        self.assertEqual(len(x) * (x @ y) - x.sum() * y.sum(), 0)
+        pred = np.column_stack((x, np.zeros((4, 2))))
+        truth = np.column_stack((y, np.zeros((4, 2))))
+        for factor in (1e-200, 1., 1e200):
+            with self.assertRaisesRegex(ValueError, "similarity scale"):
+                ate_mm(factor * pred, truth)
+
+        # Distinguish zero correlation from weak but observable correlation.
+        # The latter is a poor fit, yet still has a finite positive scale.
+        weak = ate_mm(pred, truth + 1e-12 * pred)
+        self.assertTrue(np.isfinite(weak))
+        self.assertGreater(weak, 1000.)
+
     def test_height_failure_and_root_translation(self):
         d = {k: np.zeros((3, 12, 3)) for k in ("human30", "reference30", "execution30",
                                                "reference50", "execution50")}
